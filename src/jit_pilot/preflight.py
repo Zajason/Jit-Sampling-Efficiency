@@ -2,6 +2,7 @@
 import argparse
 import importlib.metadata
 import json
+import os
 from pathlib import Path
 import platform
 import subprocess
@@ -14,6 +15,9 @@ from .upstream import verify_source,load_model
 def environment():
     packages={name:importlib.metadata.version(name) for name in ['torch','torchvision','numpy','Pillow','einops','torch-fidelity']}
     return dict(python=sys.version,platform=platform.platform(),packages=packages,cuda=torch.version.cuda,
+        installed_packages=subprocess.check_output([sys.executable,'-m','pip','freeze'],text=True).splitlines(),
+        torch_num_threads=torch.get_num_threads(),torch_num_interop_threads=torch.get_num_interop_threads(),
+        runtime_controls={k:os.environ.get(k) for k in ['OMP_NUM_THREADS','MKL_NUM_THREADS','OPENBLAS_NUM_THREADS','CUDA_VISIBLE_DEVICES','NVIDIA_TF32_OVERRIDE','CUBLAS_WORKSPACE_CONFIG']},
         gpu=torch.cuda.get_device_name(0),capability=list(torch.cuda.get_device_capability(0)),
         driver=subprocess.check_output(['nvidia-smi','--query-gpu=driver_version','--format=csv,noheader'],text=True).strip())
 
