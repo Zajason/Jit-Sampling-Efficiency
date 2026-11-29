@@ -42,6 +42,7 @@ Accept a stage only with complete artifacts, validated settings/counts, finite m
 - `docs/experiment-protocol.md`: frozen methodology, selection rules, controls and seed assignments.
 - `docs/experiment-results.md`: readable measured findings and limitations; link underlying evidence.
 - `docs/claims.md`: claims mapped to evidence and remaining uncertainty.
+- `docs/literature.md`: primary sources, methodological motivation and boundaries of comparison.
 - `docs/jit-sampling-efficiency/`: proposal, editable source, presentation and outline. Keep the presentation at approximately six slides with only one page of preliminary numbers as requested.
 
 Literature framing remains that of the proposal: JiT supplies the model; DPM-Solver++ motivates efficient integration; Align Your Steps motivates schedule allocation. This implementation does not implement or benchmark those papers' methods. Its differentiating contribution is a controlled JiT comparison with actual compute accounting, paired inputs, held-out schedule selection and measured GPU latency. AB2 is an existing method, not a claimed new solver.
