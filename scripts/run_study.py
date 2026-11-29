@@ -8,7 +8,7 @@ import sys
 from jit_pilot.accounting import expected_network_passes
 from jit_pilot.audit import audit_run,verify_fid_report
 from jit_pilot.config import resolve_settings,validate_noise_ranges
-from jit_pilot.lifecycle import execute_worker
+from jit_pilot.lifecycle import execute_worker,verify_stage_worker
 from jit_pilot.provenance import ROOT,write_json,sha256,source_identity,digest
 from jit_pilot.samplers import CONFIGS,Configuration
 from jit_pilot.upstream import verify_source
@@ -38,12 +38,16 @@ def main():
     validation=settings_for([CONFIGS[0]],plan['validation_seed'],plan['validation_samples'],plan)
     planned_finals=[settings_for([CONFIGS[0]],seed,plan['final_samples'],plan) for seed in plan['final_seeds']]
     if len(planned_finals)!=2:raise ValueError('Protocol requires two independent final repeats')
-    write_json(out/'noise-seed-ranges.json',validate_noise_ranges([screen,validation,*planned_finals]))
+    ranges=validate_noise_ranges([screen,validation,*planned_finals])
     checkpoint_hash=sha256(checkpoint);upstream=verify_source(ROOT/'vendor/official-jit')
     identity=dict(plan=plan,checkpoint_sha256=checkpoint_hash,source=source_identity(),upstream=upstream)
     previous=json.loads((out/'study.json').read_text()) if a.resume else None
     if previous and previous['identity']!=identity:raise ValueError('Study identity changed; start a new output directory')
+    if previous and previous.get('selection_source'):
+        if not a.selection:a.selection=Path(previous['selection_source'])
+        if str(a.selection.resolve())!=previous['selection_source']:raise ValueError('Resume selection source differs')
     write_json(out/'study.json',dict(identity=identity,selection_source=str(a.selection.resolve()) if a.selection else None))
+    write_json(out/'noise-seed-ranges.json',ranges)
     state=dict(status='running',completed=[],started=datetime.now(timezone.utc).isoformat())
     def save():write_json(out/'status.json',state)
     save()
@@ -57,7 +61,9 @@ def main():
         def record_health(name,phase):
             health=qualify(out/f'{name}-after-{phase}',checkpoint,False)
             path=out/f'{name}-{phase}-worker.json'
-            worker=json.loads(path.read_text());worker['gpu_health_after_stage']=health['status'];write_json(path,worker)
+            worker=json.loads(path.read_text());worker['gpu_health_after_stage']=health['status']
+            worker['environment_match']=health['environment']==env;write_json(path,worker)
+            if not worker['environment_match']:raise ValueError('Environment changed during the study; next GPU stage blocked')
         def stage(name,settings):
             state['stage']=name;save();directory=out/name
             if directory.exists():
@@ -67,8 +73,7 @@ def main():
                     raise ValueError('Stage identity mismatch')
                 audit_run(directory,True,require_receipt=True)
                 for phase in ['generation','fid']:
-                    worker=json.loads((out/f'{name}-{phase}-worker.json').read_text())
-                    if worker['worker_exit']!='clean':raise ValueError('Stage worker exit was not clean')
+                    verify_stage_worker(out/f'{name}-{phase}-worker.json')
             else:
                 cfg=out/f'{name}.json';write_json(cfg,settings)
                 execute_worker([sys.executable,'-m','jit_pilot.run','--config',str(cfg),'--checkpoint',str(checkpoint),'--output',str(directory)],
@@ -130,6 +135,7 @@ def main():
         for repeat,settings in enumerate(final_settings,1):stage(f'final-{repeat}',settings)
         state.update(status='complete',finished=datetime.now(timezone.utc).isoformat());save()
     except BaseException as exc:
-        state.update(status='blocked' if 'Worker' in type(exc).__name__ else 'failed',error=repr(exc));save();raise
+        status='interrupted' if isinstance(exc,KeyboardInterrupt) else 'blocked' if 'Worker' in type(exc).__name__ else 'failed'
+        state.update(status=status,error=repr(exc));save();raise
 
 if __name__=='__main__':main()
