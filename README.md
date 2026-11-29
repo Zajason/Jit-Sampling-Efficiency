@@ -17,6 +17,7 @@ This project tests whether existing numerical sampling methods can generate JiT 
 - [Archived result data, figures and paired grids](docs/experiment-artifacts/2026-11-05/README.md)
 - [New held-out results, figures and intermediate predictions](docs/experiment-artifacts/2026-11-29/README.md)
 - [Implementation, testing and note-keeping plan](docs/implementation-plan.md)
+- [Predeclared larger-sample and guidance extension](docs/extension-protocol.md)
 - [Claim and evidence ledger](docs/claims.md)
 
 ## What the pilot does
@@ -202,3 +203,27 @@ plan; all output directories must be new. `--resume` only reuses complete,
 audited matching stages, and rejects source or environment changes. Partial
 stages remain preserved and require a new attempt. CPU CI never runs GPU
 benchmarks. See the dated research log for actual execution status.
+
+### Larger-sample extension
+
+The original proposal study is complete. A separately predeclared follow-up
+adds three fresh 10,000-image repeats of the same finalists at CFG 3, and paired
+2,000-image exploratory checks at CFG 1 and 5 (102,000 new images planned).
+These are new evaluations; they do not replace the original results. The
+[extension protocol](docs/extension-protocol.md) records the questions, controls,
+noise blocks and limitations before execution.
+
+```bash
+python scripts/run_extension.py --dry-run --output results/extension-NEW
+python scripts/run_extension.py --checkpoint checkpoints/jit-b-16.pth \
+  --output results/extension-NEW
+python scripts/export_extension.py --study results/extension-NEW \
+  --output docs/experiment-artifacts/extension-NEW
+```
+
+Run long GPU work from a clean frozen checkout with the qualified environment.
+Use `--allow-partial` on the exporter only for an explicitly pending snapshot.
+`--resume` reuses complete audited stages under identical source and environment;
+partial stages require a new attempt. New execution code passes all 53 tests,
+including the opt-in pretrained GPU checks. Follow the extension research log
+for measured progress; planned image counts are not completed results.
