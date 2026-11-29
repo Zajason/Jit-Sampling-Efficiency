@@ -14,6 +14,8 @@ This project tests whether existing numerical sampling methods can generate JiT 
 - [Six-slide research presentation](docs/jit-sampling-efficiency/presentation.pptx)
 - [Measured preliminary results](docs/experiment-results.md)
 - [Archived result data, figures and paired grids](docs/experiment-artifacts/2026-11-05/README.md)
+- [Implementation, testing and note-keeping plan](docs/implementation-plan.md)
+- [Claim and evidence ledger](docs/claims.md)
 
 ## What the pilot does
 
@@ -163,5 +165,29 @@ pilot was completed on the RTX 5080 on 5 November 2026; see
 `docs/validation.md` for the distinction between those results and the setup
 tests. The 16-configuration uniform screen and four-configuration schedule
 validation also completed: [measured results and remaining work](docs/experiment-results.md).
-Final evaluations await CUDA driver recovery. Larger study results must be
-read from their completed run manifests.
+Final evaluations use supervised GPU stages and independent CUDA health checks.
+Larger study results must be read from their completed run manifests; a saved
+dataset alone does not establish clean worker shutdown or completed FID.
+
+### Qualify the GPU and continue the frozen selection
+
+```bash
+python scripts/check_environment.py --checkpoint checkpoints/jit-b-16.pth \
+  --output results/qualification-NEW
+JIT_RUN_GPU_TESTS=1 python -m unittest discover -s tests -v
+python scripts/run_study.py --checkpoint checkpoints/jit-b-16.pth \
+  --selection results/study-20261105-001/selection.json \
+  --output results/study-NEW
+python scripts/export_study.py --study results/study-NEW \
+  --screen-study results/study-20261105-001 --pilot results/pilot-20261105-001 \
+  --output results/figures-NEW
+python scripts/archive_results.py --study results/study-NEW \
+  --figures results/figures-NEW --output docs/experiment-artifacts/NEW-DATE
+```
+
+The study runner performs its own qualification too. Use the isolated CUDA
+environment and cached metric weights. `configs/study.json` saves the study
+plan; all output directories must be new. `--resume` only reuses complete,
+audited matching stages, and rejects source or environment changes. Partial
+stages remain preserved and require a new attempt. CPU CI never runs GPU
+benchmarks. See the dated research log for actual execution status.

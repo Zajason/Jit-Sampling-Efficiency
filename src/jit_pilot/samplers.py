@@ -1,7 +1,9 @@
-"""Keep official Euler/Heun step functions unchanged; add only an AB2 loop."""
+"""Official Euler/Heun steps with explicit AB2 and fixed schedule additions."""
 from dataclasses import dataclass
-import math
+import re
 import torch
+from .accounting import expected_network_passes
+from .schedules import validate_schedule, time_grid
 
 @dataclass(frozen=True)
 class Configuration:
@@ -11,19 +13,14 @@ class Configuration:
     schedule_power: float = 1.0
 
     def __post_init__(self):
-        if self.method not in {'euler', 'heun', 'ab2'} or self.steps < 1:
-            raise ValueError('Invalid solver or step count')
-        if not math.isfinite(self.schedule_power) or self.schedule_power <= 0:
-            raise ValueError('Schedule power must be finite and positive')
+        if not isinstance(self.name,str) or not re.fullmatch(r'[a-z0-9][a-z0-9_.]*',self.name):
+            raise ValueError('Configuration name must be a safe path component')
+        expected_network_passes(self.method,self.steps)
+        validate_schedule(self.steps,self.schedule_power)
 
 CONFIGS = tuple(Configuration(f"{method}_{steps}", method, steps)
                 for method, steps in [("heun",50),("heun",25),("euler",50),
                                       ("euler",25),("ab2",50),("ab2",25)])
-
-def expected_network_passes(method, steps):
-    if method not in {"euler", "heun", "ab2"} or steps < 1:
-        raise ValueError("Unknown method or invalid step count")
-    return 2 * (2 * steps - 1 if method == "heun" else steps)
 
 def ab2_update(z, velocity, previous, step, previous_step):
     """Variable-step AB2; first update is Euler."""
@@ -36,12 +33,7 @@ def ab2_update(z, velocity, previous, step, previous_step):
 def sample(model, noise, labels, config):
     # Same uniform grid, state dtype and endpoint convention as Denoiser.generate.
     z = noise.clone()
-    times = torch.linspace(0., 1., config.steps + 1, device=z.device)
-    # Explicit addition for schedule ablations. The uniform reference is untouched.
-    if config.schedule_power != 1.0:
-        times = times.pow(config.schedule_power)
-    if not torch.all(times[1:] > times[:-1]):
-        raise ValueError('Timesteps must be strictly increasing')
+    times = time_grid(config.steps, config.schedule_power, z.device)
     times = times.view(-1, *([1] * z.ndim)).expand(-1, len(labels), -1, -1, -1)
     previous = previous_step = None
     for i in range(config.steps):

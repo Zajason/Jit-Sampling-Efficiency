@@ -16,9 +16,9 @@ from PIL import Image, ImageDraw
 import torch
 from .samplers import CONFIGS, Configuration, expected_network_passes, sample
 from .upstream import ROOT, load_model, sha256, verify_source
-
-def write_json(path, data):
-    Path(path).write_text(json.dumps(data, indent=2) + '\n')
+from .config import load_settings, FIXED_SETTINGS
+from .provenance import write_json, make_identity, make_receipt
+from .accounting import accounting
 
 def labels_for(count, seed):
     generator = torch.Generator().manual_seed(seed)
@@ -86,21 +86,9 @@ def main():
     parser.add_argument('--output',type=Path)
     parser.add_argument('--lpips',action='store_true',help='Optional paired perceptual agreement; downloads LPIPS weights on first use')
     args=parser.parse_args()
-    settings=json.loads(args.config.read_text())
+    try:settings,configs=load_settings(args.config)
+    except (ValueError,TypeError) as exc:parser.error(str(exc))
     count,batch=settings['samples'],settings['batch_size']
-    if count<batch or batch<1 or settings['warmup']<1 or settings['repeats']<3:
-        parser.error('Require samples >= batch >= 1, warmup >= 1, repeats >= 3')
-    lookup={c.name:c for c in CONFIGS}
-    for item in settings.get('additional_configurations', []):
-        config=Configuration(**item)
-        if config.name in lookup or not config.name or config.name in {'.','..'} or any(c not in 'abcdefghijklmnopqrstuvwxyz0123456789_.' for c in config.name):
-            parser.error('Additional configuration names must be unique safe path components')
-        lookup[config.name]=config
-    configs=[lookup[name] for name in settings['configurations']]
-    if len({c.name for c in configs})!=len(configs) or 'heun_50' not in settings['configurations']:
-        parser.error('Configurations must be distinct and include heun_50 reference')
-    if settings['precision'] not in {'bf16','fp32'}:
-        parser.error('precision must be bf16 or fp32')
     if not torch.cuda.is_available():
         parser.error('CUDA GPU required for official JiT. CPU tests are available via unittest; no benchmark has run.')
     if not args.checkpoint.is_file():
@@ -123,10 +111,14 @@ def main():
         'git_revision':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
         'git_diff':subprocess.check_output(['git','diff'],cwd=ROOT,text=True),
         'packages':subprocess.check_output([__import__('sys').executable,'-m','pip','freeze'],text=True).splitlines()}
+    metadata['fixed_settings']=FIXED_SETTINGS
+    metadata['accounting']={c.name:accounting(c.method,c.steps,batch,count) for c in configs}
     try:
         metadata['nvidia_smi']=subprocess.check_output(['nvidia-smi','--query-gpu=name,driver_version,memory.total','--format=csv,noheader'],text=True).strip()
     except (FileNotFoundError,subprocess.CalledProcessError):
         metadata['nvidia_smi']=None
+    metadata['identity']=make_identity(settings,args.checkpoint,lock,
+        {k:metadata[k] for k in ['torch','cuda','platform','gpu','gpu_capability','packages','nvidia_smi']})
     write_json(output/'manifest.json',metadata)
     torch.backends.cuda.matmul.allow_tf32=False
     torch.backends.cudnn.allow_tf32=False
@@ -155,7 +147,8 @@ def main():
             del result
         finally:
             handle.remove()
-        assert calls[0]==expected_network_passes(config.method,config.steps),(config.name,calls[0])
+        if calls[0]!=expected_network_passes(config.method,config.steps):
+            raise RuntimeError(f'{config.name}: unexpected forward count {calls[0]}')
         passes[config.name]=calls[0]
         print(f'{config.name}: verified {calls[0]} network calls per batch ({calls[0]} sample-equivalent passes per image)',flush=True)
         for _ in range(settings['warmup']):
@@ -221,6 +214,7 @@ def main():
         'Inspect paired_grid.png before selecting candidates for the separate 2000-image FID screen.']
     (output/'report.md').write_text('\n'.join(report)+'\n')
     metadata['status']='complete';write_json(output/'manifest.json',metadata)
-    print(f'Completed: {output.resolve()}')
+    make_receipt(output)
+    print(f'Completed: {output.resolve()}',flush=True)
 
 if __name__=='__main__': main()

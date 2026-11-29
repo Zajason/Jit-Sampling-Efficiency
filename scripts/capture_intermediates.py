@@ -1,5 +1,6 @@
 """Untimed conditional clean predictions for frozen finalists, using saved pairs."""
 import argparse
+from contextlib import nullcontext
 from dataclasses import asdict
 import json
 import numpy as np
@@ -9,6 +10,8 @@ from PIL import Image, ImageDraw
 from jit_pilot.samplers import Configuration, sample
 from jit_pilot.run import noise_for,to_images
 from jit_pilot.upstream import load_model,verify_source,ROOT,sha256
+from jit_pilot.provenance import write_json,make_receipt,source_identity
+from jit_pilot.audit import audit_run
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
@@ -19,6 +22,8 @@ def main():
     selection=json.loads((args.study/'selection.json').read_text())
     manifest=json.loads((args.study/'final-1/manifest.json').read_text())
     if manifest['status']!='complete':raise ValueError('Final generation must complete first')
+    if sha256(args.checkpoint)!=manifest['checkpoint_sha256']:raise ValueError('Checkpoint differs from final generation')
+    audit_run(args.study/'final-1',require_receipt=True)
     pairs=json.loads((args.study/'final-1/pairs.json').read_text())[:4]
     args.output.mkdir(parents=True,exist_ok=False)
     verify_source(ROOT/'vendor/official-jit')
@@ -42,7 +47,8 @@ def main():
                 captured[target]=to_images(output.detach())
         handle=model.net.register_forward_hook(hook)
         try:
-            with torch.inference_mode(),torch.autocast('cuda',dtype=torch.bfloat16):
+            precision=torch.autocast('cuda',dtype=torch.bfloat16) if manifest['settings']['precision']=='bf16' else nullcontext()
+            with torch.inference_mode(),precision:
                 result=to_images(sample(model,z,labels,cfg))
         finally:handle.remove()
         for pair,generated in zip(pairs,result):
@@ -61,7 +67,9 @@ def main():
         image.save(args.output/f'{cfg.name}.png')
         records.append({'configuration':asdict(cfg),'captured_times':targets})
     metadata={'timed':False,'description':'Raw conditional network clean-image predictions, clipped for display; first conditional evaluation at each selected time. Heun intermediate times may be evaluated on its Euler predictor state. Not ground truth or additional quality measurements.','pairs':pairs,'checkpoint_sha256':sha256(args.checkpoint),'captures':records}
-    (args.output/'manifest.json').write_text(json.dumps(metadata,indent=2)+'\n')
-    print(args.output)
+    metadata.update(status='complete',source=source_identity(),generation_identity=manifest['identity'],settings=manifest['settings'])
+    write_json(args.output/'manifest.json',metadata)
+    make_receipt(args.output)
+    print(args.output,flush=True)
 
 if __name__=='__main__':main()
