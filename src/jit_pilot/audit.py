@@ -3,6 +3,7 @@ from collections import Counter
 import csv
 import json
 import math
+import numpy as np
 from pathlib import Path
 from PIL import Image
 from .accounting import expected_network_passes
@@ -35,6 +36,7 @@ def verify_fid_report(report,manifest):
     for values in report['metrics'].values():
         for key,value in values.items():finite(value,key)
         if 'frechet_inception_distance' not in values:raise ValueError('Missing FID')
+        if values['frechet_inception_distance']<0:raise ValueError('Negative FID')
     return report
 
 
@@ -77,6 +79,11 @@ def audit_run(directory, require_fid=False, check_images=True, require_receipt=F
         median=statistics.median(values)
         if not math.isclose(float(row['median_batch_ms']),median,rel_tol=1e-10) or not math.isclose(float(row['amortized_ms_per_image']),median/settings['batch_size'],rel_tol=1e-10):
             raise ValueError('Summary timing does not match repetitions')
+        for key,fraction in [('batch_ms_p25',.25),('batch_ms_p75',.75)]:
+            if key in row and not math.isclose(float(row[key]),float(np.quantile(values,fraction)),rel_tol=1e-10):
+                raise ValueError('Summary timing quartile differs from repetitions')
+        if 'peak_allocated_gib' in row and not math.isclose(float(row['peak_allocated_gib']),max(peaks)/1024**3,rel_tol=1e-10):
+            raise ValueError('Summary peak memory differs from repetitions')
         reference_median=statistics.median(timings['batch_ms']['heun_50'])
         if not math.isclose(float(row['speedup_vs_heun_50']),reference_median/median,rel_tol=1e-10):
             raise ValueError('Summary speedup differs from timing evidence')
@@ -90,7 +97,7 @@ def audit_run(directory, require_fid=False, check_images=True, require_receipt=F
     if require_receipt or (root/'artifacts.json').exists():verify_receipt(root)
     if require_fid:
         verify_fid_report(json.loads((root/'fid_screen.json').read_text()),manifest)
-        if (root/'fid-artifacts.json').exists():verify_receipt(root,'fid-artifacts.json')
+        if require_receipt or (root/'fid-artifacts.json').exists():verify_receipt(root,'fid-artifacts.json')
     return dict(status='verified',configurations=len(configs),images=count*len(configs),
                 checkpoint_sha256=manifest['checkpoint_sha256'],fid_verified=require_fid,
                 artifacts_verified=True,worker_exit='not_inferred_from_artifacts')

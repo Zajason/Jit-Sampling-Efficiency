@@ -52,10 +52,14 @@ def verify_identity(manifest, identity):
         raise ValueError('Run identity differs: settings, checkpoint, source or environment changed')
 
 
+def _generation_files(root,destination):
+    excluded={destination,'audit.json','lifecycle.json','fid_screen.json','metric-worker.json','fid-artifacts.json'}
+    return [p for p in sorted(root.rglob('*')) if p.is_file() and p.name not in excluded]
+
+
 def make_receipt(directory, destination='artifacts.json'):
     root=Path(directory)
-    files={str(p.relative_to(root)):sha256(p) for p in sorted(root.rglob('*'))
-           if p.is_file() and p.name not in {destination,'audit.json','lifecycle.json','fid_screen.json','metric-worker.json','fid-artifacts.json'}}
+    files={str(p.relative_to(root)):sha256(p) for p in _generation_files(root,destination)}
     receipt=dict(schema_version=1,created=datetime.now(timezone.utc).isoformat(),files=files)
     write_json(root/destination,receipt)
     return receipt
@@ -64,6 +68,11 @@ def make_receipt(directory, destination='artifacts.json'):
 def verify_receipt(directory, receipt_name='artifacts.json'):
     root=Path(directory).resolve();receipt=json.loads((root/receipt_name).read_text())
     if not receipt.get('files'):raise ValueError('Empty artifact receipt')
+    if receipt_name=='artifacts.json':
+        expected={str(p.relative_to(root)) for p in _generation_files(root,receipt_name)}
+        if set(receipt['files'])!=expected:raise ValueError('Artifact receipt does not cover the complete generation inventory')
+    elif receipt_name=='fid-artifacts.json' and set(receipt['files'])!={'fid_screen.json'}:
+        raise ValueError('FID receipt must identify its complete metric report')
     for name,expected in receipt['files'].items():
         path=(root/name).resolve()
         if not path.is_relative_to(root) or not path.is_file() or sha256(path)!=expected:

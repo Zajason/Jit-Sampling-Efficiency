@@ -71,7 +71,7 @@ def main():
             spread=f"SD {r['fid_sd']:.3f}" if r['fid_sd'] is not None else 'SD not estimated from one repeat'
             lines.append(f"- {r['configuration']}: FIDs {r['fid_per_repeat']} ({spread}); speedups {r['speedup_per_repeat']}; FID/reference ratios {r['fid_ratio_per_repeat']}; observed target met {r['observed_target_met_per_repeat']}.")
         count=summary[0]['samples_per_repeat'];repeats=min(r['repeats'] for r in summary)
-        ax.set(xlabel='Mean amortized sampler ms/image',ylabel=f'FID ↓ ({count:,} images per repeat)',title=f'Frozen finalists · {repeats} completed independent repeat(s)');ax.grid(alpha=.15)
+        ax.set(xlabel=f"Mean amortized sampler ms/image (batch {final[0]['batch_size']})",ylabel=f'FID ↓ ({count:,} images per repeat)',title=f'Frozen finalists · {repeats} completed independent repeat(s)');ax.grid(alpha=.15)
         ax.text(.02,.02,'Error bars, where available: repeat SD, not confidence intervals',transform=ax.transAxes,fontsize=10)
         save(fig,a.output,'final-quality-latency')
     if pending:lines+=['','Pending: '+', '.join(pending)+'.']
