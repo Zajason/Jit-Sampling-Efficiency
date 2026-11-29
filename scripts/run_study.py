@@ -1,134 +1,141 @@
-"""Execute the proposal study sequentially; save selection before final seeds."""
+"""Sequential audited GPU study; reuse immutable selection, never partial outputs."""
 import argparse
-import csv
 from dataclasses import asdict
-from datetime import datetime, timezone
+from datetime import datetime,timezone
 import json
-import os
-import signal
 from pathlib import Path
-import subprocess
 import sys
-import time
-from jit_pilot.samplers import CONFIGS, Configuration
-from jit_pilot.upstream import ROOT, verify_source
+from jit_pilot.accounting import expected_network_passes
+from jit_pilot.audit import audit_run,verify_fid_report
+from jit_pilot.config import resolve_settings,validate_noise_ranges
+from jit_pilot.lifecycle import execute_worker,verify_stage_worker
+from jit_pilot.provenance import ROOT,write_json,sha256,source_identity,digest
+from jit_pilot.samplers import CONFIGS,Configuration
+from jit_pilot.upstream import verify_source
+from check_environment import qualify
 
-VALIDATION_SEED=20271106
-FINAL_SEEDS=[20281106,20291106]
 
-def verify_noise_ranges(settings):
-    ranges=[(settings['seed'],settings['seed']+settings['samples']-1),
-            (VALIDATION_SEED,VALIDATION_SEED+1999),
-            *[(seed,seed+4999) for seed in FINAL_SEEDS]]
-    for i,(start,end) in enumerate(ranges):
-        for other_start,other_end in ranges[i+1:]:
-            if max(start,other_start)<=min(end,other_end):
-                raise ValueError('Screen, validation and final noise seed ranges overlap')
-    return ranges
+def settings_for(configs,seed,samples,plan):
+    known={c.name for c in CONFIGS}
+    settings={k:plan[k] for k in ['batch_size','warmup','repeats','precision','cfg']}
+    settings.update(description='Controlled study stage; frozen settings',samples=samples,seed=seed,
+        configurations=[c.name for c in configs],additional_configurations=[asdict(c) for c in configs if c.name not in known])
+    resolve_settings(settings)
+    return settings
 
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--checkpoint',type=Path,required=True)
-    p.add_argument('--output',type=Path,required=True)
-    p.add_argument('--resume',action='store_true',help='Reuse completed generation/FID stages; never overwrite partial generation')
-    p.add_argument('--select-only',action='store_true',help='Freeze selection from completed screens without launching final CUDA runs')
-    args=p.parse_args()
-    args.output.mkdir(parents=True,exist_ok=args.resume)
-    state=json.loads((args.output/'status.json').read_text()) if args.resume else {'started':datetime.now(timezone.utc).isoformat(),'completed':[]}
-    state.update(status='running');state.pop('error',None)
-    def save():
-        (args.output/'status.json').write_text(json.dumps(state,indent=2)+'\n')
-    def execute(command,log,sentinel,status_required=False):
-        process=subprocess.Popen(command,cwd=ROOT,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
-        completed_at=None
-        while process.poll() is None:
-            complete=False
-            if sentinel.exists():
-                try:
-                    content=json.loads(sentinel.read_text())
-                    complete=content.get('status')=='complete' if status_required else 'metrics' in content
-                except (OSError,json.JSONDecodeError):pass
-            if complete:
-                completed_at=completed_at or time.monotonic()
-                if time.monotonic()-completed_at>90:
-                    # Only after all generation/metric artifacts are saved. Some
-                    # Python/CUDA combinations can stall in interpreter cleanup.
-                    os.killpg(process.pid,signal.SIGTERM)
-                    try:process.wait(timeout=10)
-                    except subprocess.TimeoutExpired:
-                        os.killpg(process.pid,signal.SIGKILL)
-                        try:process.wait(timeout=5)
-                        except subprocess.TimeoutExpired:
-                            raise RuntimeError('CUDA process cannot exit after completed output; possible driver kernel wait. Recover the CUDA environment before resuming.')
-                    with (args.output/'cleanup-events.jsonl').open('a') as events:
-                        events.write(json.dumps({'command':command,'sentinel':str(sentinel),'reason':'Interpreter failed to exit for 90 seconds after complete artifacts were saved; stopped process group outside all sampler timing.','returncode':process.returncode})+'\n')
-                    return
-            time.sleep(1)
-        if process.returncode:raise subprocess.CalledProcessError(process.returncode,command)
-    def run_stage(name,settings):
-        verify_source(ROOT/'vendor/official-jit')
-        state['stage']=name;save()
-        cfg=args.output/f'{name}.json'
-        out=args.output/name
-        existing=out.exists()
-        if existing:
-            manifest=json.loads((out/'manifest.json').read_text())
-            if not args.resume or manifest['status']!='complete' or manifest['settings']!=settings:
-                raise ValueError(f'Refusing partial or mismatched stage: {out}')
-        else:
-            cfg.write_text(json.dumps(settings,indent=2)+'\n')
-        with (args.output/f'{name}.log').open('a' if existing else 'w') as log:
-            if not existing:
-                execute([sys.executable,'-m','jit_pilot.run','--checkpoint',str(args.checkpoint),'--config',str(cfg),'--output',str(out)],log,out/'manifest.json',True)
-            if not (out/'fid_screen.json').exists():
-                execute([sys.executable,'-m','jit_pilot.fid','--run',str(out)],log,out/'fid_screen.json')
-        if name not in state['completed']:state['completed'].append(name)
-        save()
-        rows=list(csv.DictReader((out/'summary.csv').open()))
-        metrics=json.loads((out/'fid_screen.json').read_text())['metrics']
-        for row in rows:
-            row['fid']=metrics[row['configuration']]['frechet_inception_distance']
-        return rows
-    def make_settings(configs,seed,samples,description):
-        base=json.loads((ROOT/'configs/quality-screen.json').read_text())
-        known={c.name for c in CONFIGS}
-        base.update(description=description,seed=seed,samples=samples,configurations=[c.name for c in configs],additional_configurations=[asdict(c) for c in configs if c.name not in known])
-        return base
+    p.add_argument('--checkpoint',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
+    p.add_argument('--plan',type=Path,default=ROOT/'configs/study.json')
+    p.add_argument('--selection',type=Path,help='Import frozen finalists from a completed screen/validation study')
+    p.add_argument('--resume',action='store_true',help='Reuse only audited complete stages with identical source/environment identity')
+    p.add_argument('--select-only',action='store_true',help='Save selection without final GPU evaluation')
+    a=p.parse_args();out=a.output.resolve();checkpoint=a.checkpoint.resolve()
+    out.mkdir(parents=True,exist_ok=a.resume)
+    plan=json.loads(a.plan.read_text())
+    screen=json.loads((ROOT/plan['screen_config']).read_text())
+    validation=settings_for([CONFIGS[0]],plan['validation_seed'],plan['validation_samples'],plan)
+    planned_finals=[settings_for([CONFIGS[0]],seed,plan['final_samples'],plan) for seed in plan['final_seeds']]
+    if len(planned_finals)!=2:raise ValueError('Protocol requires two independent final repeats')
+    ranges=validate_noise_ranges([screen,validation,*planned_finals])
+    checkpoint_hash=sha256(checkpoint);upstream=verify_source(ROOT/'vendor/official-jit')
+    identity=dict(plan=plan,checkpoint_sha256=checkpoint_hash,source=source_identity(),upstream=upstream)
+    previous=json.loads((out/'study.json').read_text()) if a.resume else None
+    if previous and previous['identity']!=identity:raise ValueError('Study identity changed; start a new output directory')
+    if previous and previous.get('selection_source'):
+        if not a.selection:a.selection=Path(previous['selection_source'])
+        if str(a.selection.resolve())!=previous['selection_source']:raise ValueError('Resume selection source differs')
+    write_json(out/'study.json',dict(identity=identity,selection_source=str(a.selection.resolve()) if a.selection else None))
+    write_json(out/'noise-seed-ranges.json',ranges)
+    state=dict(status='running',completed=[],started=datetime.now(timezone.utc).isoformat())
+    def save():write_json(out/'status.json',state)
+    save()
     try:
-        uniform=json.loads((ROOT/'configs/solver-budgets.json').read_text())
-        ranges=verify_noise_ranges(uniform)
-        (args.output/'noise-seed-ranges.json').write_text(json.dumps(ranges,indent=2)+'\n')
-        rows=run_stage('uniform-screen',uniform)
-        ref=next(r for r in rows if r['configuration']=='heun_50')
-        candidates=[r for r in rows if r['configuration']!='heun_50']
-        eligible=[r for r in candidates if r['fid']<=1.1*ref['fid']]
-        chosen=min(eligible,key=lambda r:float(r['median_batch_ms'])) if eligible else min(candidates,key=lambda r:r['fid'])
-        fixed=min((r for r in candidates if int(r['network_passes_per_image'])==50),key=lambda r:r['fid'])
-        lookup={c.name:c for c in CONFIGS}
-        lookup.update({c['name']:Configuration(**c) for c in uniform['additional_configurations']})
-        solver=lookup[fixed['configuration']]
-        schedules=[lookup['heun_50'],solver]
-        for power in [.5,2.]:
-            schedules.append(Configuration(f'{solver.name}_p{str(power).replace(".","_")}',solver.method,solver.steps,power))
-        validation=run_stage('schedule-validation',make_settings(schedules,VALIDATION_SEED,2000,'Validation only: fixed solver and 50-pass budget; t=u^p with p=0.5,1,2.'))
-        best=min((r for r in validation if r['configuration']!='heun_50'),key=lambda r:r['fid'])
-        schedule_lookup={c.name:c for c in schedules}
-        finalists=[lookup['heun_50'],lookup[chosen['configuration']]]
-        if best['configuration'] not in {c.name for c in finalists}:finalists.append(schedule_lookup[best['configuration']])
-        decision={'uniform_candidate':chosen,'screen_reference':ref,'uniform_selection_rule':'fastest within 1.10x reference screen FID, otherwise lowest FID','schedule_solver':asdict(solver),'schedule_validation_winner':best,'finalists':[asdict(c) for c in finalists],'final_seeds':FINAL_SEEDS,'samples_per_configuration_per_repeat':5000,'frozen_at':datetime.now(timezone.utc).isoformat()}
-        selection=args.output/'selection.json'
+        qualification_dir=out/('qualification' if not a.resume else datetime.now(timezone.utc).strftime('qualification-%Y%m%dT%H%M%SZ'))
+        qualification=qualify(qualification_dir,checkpoint)
+        env=qualification['environment']
+        if a.resume:
+            old=json.loads((out/'qualification/qualification.json').read_text())
+            if old['environment']!=env:raise ValueError('Environment changed; use a new attempt')
+        def record_health(name,phase):
+            health=qualify(out/f'{name}-after-{phase}',checkpoint,False)
+            path=out/f'{name}-{phase}-worker.json'
+            worker=json.loads(path.read_text());worker['gpu_health_after_stage']=health['status']
+            worker['environment_match']=health['environment']==env;write_json(path,worker)
+            if not worker['environment_match']:raise ValueError('Environment changed during the study; next GPU stage blocked')
+        def stage(name,settings):
+            state['stage']=name;save();directory=out/name
+            if directory.exists():
+                if not a.resume:raise ValueError('Stage exists')
+                manifest=json.loads((directory/'manifest.json').read_text())
+                if manifest['settings']!=settings or manifest['checkpoint_sha256']!=checkpoint_hash or manifest.get('identity',{}).get('source')!=identity['source']:
+                    raise ValueError('Stage identity mismatch')
+                audit_run(directory,True,require_receipt=True)
+                for phase in ['generation','fid']:
+                    verify_stage_worker(out/f'{name}-{phase}-worker.json')
+            else:
+                cfg=out/f'{name}.json';write_json(cfg,settings)
+                execute_worker([sys.executable,'-m','jit_pilot.run','--config',str(cfg),'--checkpoint',str(checkpoint),'--output',str(directory)],
+                    out/f'{name}-generation.log',out/f'{name}-generation-worker.json',directory/'artifacts.json',
+                    completion_key='files',completion_value=None,cwd=ROOT)
+                audit_run(directory,require_receipt=True)
+                record_health(name,'generation')
+                execute_worker([sys.executable,'-m','jit_pilot.fid','--run',str(directory)],
+                    out/f'{name}-fid.log',out/f'{name}-fid-worker.json',directory/'fid-artifacts.json',
+                    completion_key='files',completion_value=None,cwd=ROOT)
+                record_health(name,'fid')
+                write_json(directory/'audit.json',audit_run(directory,True,require_receipt=True))
+            state['completed'].append(name);save()
+            import csv
+            rows=list(csv.DictReader((directory/'summary.csv').open()))
+            metrics=json.loads((directory/'fid_screen.json').read_text())['metrics']
+            for row in rows:row['fid']=metrics[row['configuration']]['frechet_inception_distance']
+            return rows
+        if a.selection:
+            decision=json.loads(a.selection.read_text())
+            for name in ['uniform-screen','schedule-validation']:
+                parent=a.selection.parent/name
+                manifest=json.loads((parent/'manifest.json').read_text())
+                if manifest['checkpoint_sha256']!=checkpoint_hash or manifest['upstream']!=upstream:
+                    raise ValueError('Selection was evaluated on different checkpoint/upstream')
+                verify_fid_report(json.loads((parent/'fid_screen.json').read_text()),manifest)
+                audit_run(parent,True)
+            if decision['final_seeds']!=plan['final_seeds'] or decision['samples_per_configuration_per_repeat']!=plan['final_samples']:
+                raise ValueError('Frozen final seed/count plan differs')
+            write_json(out/'selection-parent.json',dict(path=str(a.selection.resolve()),sha256=sha256(a.selection)))
+        else:
+            screen=json.loads((ROOT/plan['screen_config']).read_text());configs=resolve_settings(screen)
+            rows=stage('uniform-screen',screen);ref=next(r for r in rows if r['configuration']=='heun_50')
+            candidates=[r for r in rows if r['configuration']!='heun_50']
+            eligible=[r for r in candidates if r['fid']<=plan['selection_fid_ratio']*ref['fid']]
+            selected=min(eligible,key=lambda r:float(r['median_batch_ms'])) if eligible else min(candidates,key=lambda r:r['fid'])
+            fixed=min((r for r in candidates if int(r['network_passes_per_image'])==plan['schedule_pass_budget']),key=lambda r:r['fid'])
+            lookup={c.name:c for c in configs};solver=lookup[fixed['configuration']]
+            schedules=[lookup['heun_50']]
+            for power in plan['schedule_powers']:
+                schedules.append(solver if power==1 else Configuration(f'{solver.name}_p{str(float(power)).replace(".","_")}',solver.method,solver.steps,power))
+            validation=stage('schedule-validation',settings_for(schedules,plan['validation_seed'],plan['validation_samples'],plan))
+            best=min((r for r in validation if r['configuration']!='heun_50'),key=lambda r:r['fid'])
+            chosen=[lookup['heun_50'],lookup[selected['configuration']]]
+            schedule_winner=next(c for c in schedules if c.name==best['configuration'])
+            if schedule_winner.name not in {c.name for c in chosen}:chosen.append(schedule_winner)
+            decision=dict(finalists=[asdict(c) for c in chosen],final_seeds=plan['final_seeds'],samples_per_configuration_per_repeat=plan['final_samples'],
+                uniform_candidate=selected,schedule_validation_winner=best,frozen_at=datetime.now(timezone.utc).isoformat())
+        selection=out/'selection.json'
         if selection.exists():
-            previous=json.loads(selection.read_text())
-            if {k:v for k,v in previous.items() if k!='frozen_at'}!={k:v for k,v in decision.items() if k!='frozen_at'}:
-                raise ValueError('Frozen selection differs; refusing to overwrite')
-        else:selection.write_text(json.dumps(decision,indent=2)+'\n')
-        if args.select_only:
-            state.update(status='awaiting_cuda_recovery',stage='final-evaluation-pending');save();return
-        for repeat,seed in enumerate(decision['final_seeds'],1):
-            run_stage(f'final-{repeat}',make_settings(finalists,seed,5000,'Frozen finalists; independent final seeds; resource-limited 5000-image evaluation.'))
-        state['status']='complete';state['finished']=datetime.now(timezone.utc).isoformat();save()
+            if json.loads(selection.read_text())!=decision:raise ValueError('Frozen selection differs')
+        else:write_json(selection,decision)
+        finalists=[Configuration(**c) for c in decision['finalists']]
+        final_settings=[settings_for(finalists,seed,plan['final_samples'],plan) for seed in plan['final_seeds']]
+        screen=json.loads((ROOT/plan['screen_config']).read_text())
+        validation=settings_for([CONFIGS[0]],plan['validation_seed'],plan['validation_samples'],plan)
+        write_json(out/'noise-seed-ranges.json',validate_noise_ranges([screen,validation,*final_settings]))
+        if a.select_only:state['status']='selection_frozen';save();return
+        for repeat,settings in enumerate(final_settings,1):stage(f'final-{repeat}',settings)
+        state.update(status='complete',finished=datetime.now(timezone.utc).isoformat());save()
     except BaseException as exc:
-        state.update(status='failed',error=repr(exc));save();raise
+        status='interrupted' if isinstance(exc,KeyboardInterrupt) else 'blocked' if 'Worker' in type(exc).__name__ else 'failed'
+        state.update(status=status,error=repr(exc));save();raise
 
 if __name__=='__main__':main()

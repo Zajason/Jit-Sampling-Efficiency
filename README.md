@@ -4,7 +4,7 @@
 Advanced Topics in Artificial Intelligence, NTUA ECE, 2026–2027.  
 Iason-Daniil Zakynthinos.
 
-This project tests whether existing numerical sampling methods can generate JiT images faster without retraining. The initial target is 2× lower sampling latency with FID within 10% of the reference. This is a hypothesis, not an achieved result.
+This project tests whether existing numerical sampling methods can generate JiT images faster without retraining. The initial target is 2× lower sampling latency with FID within 10% of the reference. Preliminary held-out evidence supports further study; it does not establish a population-level quality guarantee.
 
 ## Proposal
 
@@ -12,10 +12,22 @@ This project tests whether existing numerical sampling methods can generate JiT 
 - [Editable proposal source](docs/jit-sampling-efficiency/build_proposal.py)
 - [Earlier full revised draft](docs/jit-sampling-efficiency/original-revised-proposal.md)
 - [Six-slide research presentation](docs/jit-sampling-efficiency/presentation.pptx)
+- [Updated six-slide presentation with held-out evidence](docs/jit-sampling-efficiency/presentation-20261129.pptx)
 - [Measured preliminary results](docs/experiment-results.md)
 - [Archived result data, figures and paired grids](docs/experiment-artifacts/2026-11-05/README.md)
+- [New held-out results, figures and intermediate predictions](docs/experiment-artifacts/2026-11-29/README.md)
+- [Implementation, testing and note-keeping plan](docs/implementation-plan.md)
+- [Claim and evidence ledger](docs/claims.md)
 
 ## What the pilot does
+
+The planned study is complete through two independent 5,000-image evaluations
+of each frozen finalist. AB2-25 achieved 3.945×/3.937× sampler speedups with FID
+ratios 1.0527/1.0523 versus Heun-50. Euler-25 missed the observed 10% FID limit
+in both repeats. There are 70,384 saved benchmark images across all phases;
+30,000 are from the new held-out runs. Read the linked evidence and limitations
+before interpreting these finite-sample results. All 43 tests pass, including
+explicit pretrained GPU regression checks; CI runs CPU checks only.
 
 The pretrained network, guidance calculation, and Euler/Heun step functions come directly from the author-maintained [LTH14/JiT](https://github.com/LTH14/JiT) repository. A minimal upstream snapshot is pinned by commit and file hashes in `configs/upstream.json`; upstream files are never edited. This is the authors' PyTorch/GPU reimplementation; their original paper implementation used JAX/TPU.
 
@@ -163,5 +175,30 @@ pilot was completed on the RTX 5080 on 5 November 2026; see
 `docs/validation.md` for the distinction between those results and the setup
 tests. The 16-configuration uniform screen and four-configuration schedule
 validation also completed: [measured results and remaining work](docs/experiment-results.md).
-Final evaluations await CUDA driver recovery. Larger study results must be
-read from their completed run manifests.
+Both final evaluations subsequently completed using supervised GPU stages and
+independent CUDA health checks. Larger study results must be read from their completed run manifests; a saved
+dataset alone does not establish clean worker shutdown or completed FID.
+
+### Qualify the GPU and continue the frozen selection
+
+```bash
+python scripts/check_environment.py --checkpoint checkpoints/jit-b-16.pth \
+  --output results/qualification-NEW
+JIT_RUN_GPU_TESTS=1 python -m unittest discover -s tests -v
+python scripts/run_study.py --checkpoint checkpoints/jit-b-16.pth \
+  --selection results/study-20261105-001/selection.json \
+  --output results/study-NEW
+python scripts/export_study.py --study results/study-NEW \
+  --screen-study results/study-20261105-001 --pilot results/pilot-20261105-001 \
+  --output results/figures-NEW
+python scripts/archive_results.py --study results/study-NEW \
+  --figures results/figures-NEW --intermediates results/intermediates-NEW \
+  --output docs/experiment-artifacts/NEW-DATE
+```
+
+The study runner performs its own qualification too. Use the isolated CUDA
+environment and cached metric weights. `configs/study.json` saves the study
+plan; all output directories must be new. `--resume` only reuses complete,
+audited matching stages, and rejects source or environment changes. Partial
+stages remain preserved and require a new attempt. CPU CI never runs GPU
+benchmarks. See the dated research log for actual execution status.

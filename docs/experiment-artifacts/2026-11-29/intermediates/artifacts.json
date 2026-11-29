@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "created": "2026-11-29T18:49:42.093031+00:00",
+  "files": {
+    "ab2_25.png": "c3c4b3b6f2d6db47e76fce30c5d8526188a6e0f7f9333fbc236fa7669291f00b",
+    "euler_25.png": "a31f249176f7f5e325f675fa6c8cc09651629020364cea22dea09a951dff1fd1",
+    "heun_50.png": "0fb448824e62a1a15290107ab918f382d134bd5fb880d407d15786bdd9ca5946",
+    "manifest.json": "3b2538826da8be31acef3f8a51018b4bc03eb3bee12b9db07e2356af912d109f"
+  }
+}
