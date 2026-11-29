@@ -29,10 +29,13 @@ function replace(old,value){
  p.resolve(r.id).text.replace(old,value);
 }
 replace('Separate solver choice from timestep placement','Controlled study and larger-sample replication');
+replace('A · Solver comparison','A · Solver and grid tests');
+replace('Nominal budgets: 10, 20, 30, 50 and 100 sample-equivalent passes per image. Report the nearest feasible realized count.',
+ 'Screen uniform pass budgets 10–100. Validate grids t = uᵖ, p ∈ {½, 1, 2}, at fixed AB2-25 cost.');
 replace('B · Schedule ablation','B · Larger-sample replication');
 replace('Hold the solver and pass budget fixed.','Freeze Heun-50, Euler-25 and AB2-25.');
 replace('Compare t = uᵖ with p ∈ {½, 1, 2}. Select on separate validation noise; freeze the grid before final evaluation.',
- 'Three independent repeats of 10,000 balanced images per method at CFG 3. Report every paired quality–latency result.');
+ 'Three fresh 10,000-image repeats per method at CFG 3. Report each paired FID and measured speedup.');
 replace('C · Held-out evaluation','C · Guidance stress checks');
 replace('Compare frozen finalists with the official Heun reference.','Compare CFG 1 and 5 with the same noise and labels.');
 replace('Use larger, equal-sized image sets and independent seed ranges. Report repeatability and the quality–latency frontier.',
@@ -75,7 +78,9 @@ for(const name of ['heun_50','euler_25','ab2_25']){
 }
 for(let row=0;row<4;row++)for(let col=0;col<6;col++){
  table.cells.set(row,col,values[row][col]);
- if(row>0&&col===4)table.getCell(row,col).text.style.fontSize=22;
+ table.getCell(row,col).text.style={typeface:'Manrope',fontSize:row===0?18:col===4?22:24,
+  bold:row===0||col===0,color:row===0?'#54735C':'#252B29',alignment:col===0?'left':'center',
+  verticalAlignment:'middle',autoFit:'none',wrap:'none',insets:{top:2,bottom:2,left:4,right:4}};
 }
 p.slides.items[3].speakerNotes.text='Original screen and schedule-validation protocol: docs/experiment-protocol.md. Predeclared extension: docs/extension-protocol.md and configs/extension.json. Methods and checkpoint are frozen. Three independent 10000-image primary repeats at CFG 3; paired single-repeat 2000-image guidance stress checks at CFG 1 and 5. These exploratory checks do not establish guidance-wide robustness.';
 p.slides.items[4].speakerNotes.text+='\nFinite-sample FID limitation: https://arxiv.org/abs/1911.07023 . More samples and repeats do not remove model-dependent bias. The extension reports descriptive sample SD, without a confidence interval or population-level quality guarantee.';

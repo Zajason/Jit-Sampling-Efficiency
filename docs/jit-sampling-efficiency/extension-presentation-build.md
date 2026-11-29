@@ -28,3 +28,9 @@ SD across three 10,000-image repeats, plus exploratory guidance ratios. The
 full per-repeat data remain in the linked evidence archive. Mean paired FID
 ratios are distinct from a ratio of means. Neither summary establishes a
 population-level quality guarantee.
+
+An early native-table API check found that imported cell text has no readable
+`style` object to mutate through `style.fontSize`. The builder uses the
+documented complete `text.style = {...}` setter after replacing each cell's
+value. The setter probe and Node syntax check pass. This check changes no
+sampling code or data and does not substitute for final visual inspection.
