@@ -57,3 +57,21 @@ extension uses its own plan validation, supervised controller, analysis and
 exporter. Three primary repeats are summarized together; guidance conditions
 share a noise/label block intentionally and are never counted as independent
 primary repeats. Incomplete snapshots list pending stages explicitly.
+
+## Launch
+
+- Frozen execution revision: `35f92e48db7f3d2c1058c5acae755b5b859c4f4d`.
+- Worktree: `/mnt/research/jit-sampling/extension-frozen-20261129`.
+- New raw output: `results/extension-20261129-001` on the research volume.
+- Controller started at `2026-11-29T19:49:26.110992+00:00`.
+- Full tensor/model/metric/health qualification completed with clean exits.
+- Protocol, implementation and launch-record pushes each passed CPU CI.
+- The first primary generation stage started. No extension FID was available
+  when this launch record was written.
+
+The PowerPoint update source is prepared separately under the proposal
+directory. It requires all five accepted stages, three 10,000-image primary
+repeats and a complete checksummed archive before it can populate the final
+deck. It preserves the earlier deck and its six-slide format, uses a native
+editable results table, and labels guidance checks as exploratory. JavaScript
+syntax checking passes; final rendering and numerical checks await real data.

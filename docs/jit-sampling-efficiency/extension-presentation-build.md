@@ -1,0 +1,30 @@
+# Extension presentation build
+
+`update_extension_presentation.mjs` imports the validated earlier six-slide
+PowerPoint and produces a separate extension deck. It requires the bundled
+`@oai/artifact-tool` runtime, the existing Manrope and DM Serif Display fonts,
+and a complete archive from `scripts/export_extension.py`. It does not accept
+partial studies or substitute invented measurements.
+
+Copy the script into a new private build directory with `node_modules` linked
+to the bundled workspace Node packages. Set `JIT_PROJECT_ROOT` to the project,
+`JIT_EXTENSION_REPORT` to the completed extension archive,
+`JIT_PRESENTATION_BUILD` to that build directory,
+`JIT_PRESENTATIONS_SKILL_DIR` to the bundled Presentations skill directory and
+`JIT_PRESENTATIONS_PYTHON` to the bundled Python. Run with the bundled Node.
+The finalizer writes `output/presentation-extension.pptx` under the private
+build directory and keeps its validation receipt outside `output/`.
+
+Before publishing, inspect every rendered slide, freshly import/render the
+final PPTX, compare all native table values with `extension-summary.json`, and
+check the guidance ratios in the text against the corresponding measured
+rows. Copy the validated final file without modifications to a new filename
+beside the original decks. Keep the original presentations unchanged.
+
+Slides 1–3 retain the question, literature and numerical-method explanations.
+Slides 4–5 explain the original controlled study and the predeclared extension.
+Only slide 6 reports numerical outcomes: primary means and descriptive sample
+SD across three 10,000-image repeats, plus exploratory guidance ratios. The
+full per-repeat data remain in the linked evidence archive. Mean paired FID
+ratios are distinct from a ratio of means. Neither summary establishes a
+population-level quality guarantee.
