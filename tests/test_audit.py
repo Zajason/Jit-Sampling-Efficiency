@@ -16,7 +16,7 @@ class AuditTests(unittest.TestCase):
         write_json(self.root/'manifest.json',dict(status='complete',settings=s,checkpoint_sha256='synthetic-unit-fixture'))
         write_json(self.root/'pairs.json',[dict(id=i,label=y,noise_seed=s['seed']+i) for i,y in enumerate(labels_for(4,s['seed']))])
         write_json(self.root/'timings.json',dict(batch_ms={'heun_50':[4.,4.,4.]},peak_allocated_bytes={'heun_50':[100,100,100]},orders=[['heun_50']]*3))
-        self.row=dict(configuration='heun_50',steps=50,schedule_power=1.,batch_size=4,network_passes_per_image=198,actual_forward_calls_per_batch=198,guided_velocity_evaluations=99,median_batch_ms=4.,amortized_ms_per_image=1.,speedup_vs_heun_50=1.)
+        self.row=dict(configuration='heun_50',steps=50,schedule_power=1.,batch_size=4,network_passes_per_image=198,actual_forward_calls_per_batch=198,guided_velocity_evaluations=99,median_batch_ms=4.,batch_ms_p25=4.,batch_ms_p75=4.,amortized_ms_per_image=1.,speedup_vs_heun_50=1.,peak_allocated_gib=100/1024**3)
         self.summary()
         folder=self.root/'samples/heun_50';folder.mkdir(parents=True)
         for i in range(4):Image.new('RGB',(256,256)).save(folder/f'{i:06d}.png')
@@ -25,6 +25,12 @@ class AuditTests(unittest.TestCase):
             w=csv.DictWriter(stream,fieldnames=self.row);w.writeheader();w.writerow(self.row)
     def test_fixture_is_audited(self):
         make_receipt(self.root);self.assertEqual(audit_run(self.root,require_receipt=True)['images'],4)
+    def test_new_metric_audit_requires_its_receipt(self):
+        # Reuse report structure solely as a synthetic unit fixture, not a FID run.
+        report=json.loads((ROOT/'docs/experiment-artifacts/2026-11-05/uniform-screen/fid_screen.json').read_text())
+        report['sample_count_per_configuration']=4;report['metrics']={'heun_50':report['metrics']['heun_50']}
+        write_json(self.root/'fid_screen.json',report);make_receipt(self.root)
+        with self.assertRaises(FileNotFoundError):audit_run(self.root,True,require_receipt=True)
     def test_wrong_image_shape(self):
         Image.new('RGB',(32,32)).save(self.root/'samples/heun_50/000000.png')
         with self.assertRaises(ValueError):audit_run(self.root)
@@ -37,7 +43,7 @@ class AuditTests(unittest.TestCase):
         pairs=json.loads((self.root/'pairs.json').read_text());pairs[0]['label']=(pairs[0]['label']+1)%1000;write_json(self.root/'pairs.json',pairs)
         with self.assertRaises(ValueError):audit_run(self.root)
     def test_incorrect_summary(self):
-        for field,value in [('actual_forward_calls_per_batch',1),('amortized_ms_per_image',100),('speedup_vs_heun_50',2)]:
+        for field,value in [('actual_forward_calls_per_batch',1),('amortized_ms_per_image',100),('speedup_vs_heun_50',2),('batch_ms_p25',3),('batch_ms_p75',5),('peak_allocated_gib',1)]:
             original=self.row[field];self.row[field]=value;self.summary()
             with self.assertRaises(ValueError):audit_run(self.root)
             self.row[field]=original
