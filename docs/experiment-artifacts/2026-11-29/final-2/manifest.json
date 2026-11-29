@@ -1,0 +1,282 @@
+{
+  "status": "complete",
+  "settings": {
+    "batch_size": 4,
+    "warmup": 2,
+    "repeats": 7,
+    "precision": "bf16",
+    "cfg": 3.0,
+    "description": "Controlled study stage; frozen settings",
+    "samples": 5000,
+    "seed": 20291106,
+    "configurations": [
+      "heun_50",
+      "euler_25",
+      "ab2_25"
+    ],
+    "additional_configurations": []
+  },
+  "upstream": {
+    "repository": "https://github.com/LTH14/JiT",
+    "revision": "cbc743a2ada5e9762697da2c83f8c4f8379e8c17",
+    "files": {
+      "denoiser.py": "3649319428f758080828b164266284a75dcd73b53ce81827302be0824bca91a4",
+      "model_jit.py": "0293a23c01312317701c96704b85e7fe00b15d9261aa845731ea434103fd7563",
+      "util/model_util.py": "f4f35cc86a41b374d9e3654c8a2cddc12fbb11d41a28d24f05cf667c008b912e",
+      "main_jit.py": "00bf2423d4b28a66748a1d7695b392687e7fe32c032d61c47710f010740ce6c2",
+      "engine_jit.py": "f3ef5b5df80734a4033da7e613325f7be5ef187c582dba1ea59d169ce1fbb3ce",
+      "README.md": "1015d58695f22f3a3096549484413de87b76e9b9ae30e913fb15a34ccfcc12ef",
+      "LICENSE": "27658d5a15c520f7029fd1218696517e8d6b362c10d11c7e2a8e1977a0d7beb8",
+      "fid_stats/jit_in256_stats.npz": "412046720c0d496dc6d72a30eac3e22b9ef6ddac3501cce7f996674ad227ba4c"
+    }
+  },
+  "checkpoint": "/mnt/research/jit-sampling/checkpoints/jit-b-16.pth",
+  "checkpoint_sha256": "4ebcf24698748548d13bef1b4c3b26c72c6ec2bc633002b3f558697920cb2695",
+  "torch": "2.14.1+cu130",
+  "cuda": "13.0",
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+  "gpu": "NVIDIA GeForce RTX 5080",
+  "gpu_capability": [
+    12,
+    0
+  ],
+  "timing_boundary": "Sampler with initial noise/labels already on GPU; includes network and solver; excludes RNG, transfers, loading, metrics and saving",
+  "compile": false,
+  "tf32": false,
+  "lpips_requested": false,
+  "resolved_configurations": [
+    {
+      "name": "heun_50",
+      "method": "heun",
+      "steps": 50,
+      "schedule_power": 1.0
+    },
+    {
+      "name": "euler_25",
+      "method": "euler",
+      "steps": 25,
+      "schedule_power": 1.0
+    },
+    {
+      "name": "ab2_25",
+      "method": "ab2",
+      "steps": 25,
+      "schedule_power": 1.0
+    }
+  ],
+  "config_sha256": "dbdcc318f92c803949d464d3ef5d4bcda8694c4b34a8b8c3caa482cbe618a3c3",
+  "git_revision": "141220bd9e38c0bbe4437793105bf89d62d07169",
+  "git_diff": "diff --git a/docs/experiment-results.md b/docs/experiment-results.md\nindex 154e27a..9ad2035 100644\n--- a/docs/experiment-results.md\n+++ b/docs/experiment-results.md\n@@ -1,6 +1,6 @@\n # JiT sampling experiments \u2014 completed evidence and remaining work\n \n-Status: pilot, uniform solver screen and schedule validation completed. Final evaluations have not run.\n+Status: pilot, uniform solver screen and schedule validation completed. A new supervised CUDA attempt for the frozen final evaluations started on 29 November 2026; its results are not yet reported here.\n \n **40,384 pretrained images generated.** All dependencies were installed in an isolated CUDA environment; all 10 unit tests pass. Official upstream files and FID statistics match their pinned hashes.\n \n@@ -69,16 +69,17 @@ Guided velocity evaluations, actual network forward calls per batch, and sample-\n \n After validation generation and FID had saved their complete outputs, CUDA event-handler threads remained in uninterruptible NVIDIA UVM kernel waits (`uvm_parent_gpu_replayable_faults`). Termination did not fully clear those processes. No final benchmarks were started in that state. Completed artifacts, hashes, metric results and sampler timings were preserved; cleanup incidents are recorded in cleanup-events.jsonl. The desktop also uses this GPU, so no disruptive GPU reset or reboot was attempted.\n \n-After a user-controlled reboot and a successful CUDA smoke check, resume the frozen finalists: Heun-50, Euler-25, AB2-25. Two independent 5,000-image repeats use bases 20281106 and 20291106. The selected configuration list and decision were saved before any final generation. Untimed intermediate prediction grids remain pending too.\n+On 29 November the GPU passed tensor, pretrained-model parity, metric and shutdown qualification. The new implementation imports the frozen finalists into a new study attempt: Heun-50, Euler-25, AB2-25. Two independent 5,000-image repeats use bases 20281106 and 20291106. The selected configuration list and decision were saved before any final generation. Untimed intermediate prediction grids remain pending too.\n \n ```bash\n TORCH_HOME=/mnt/research/jit-sampling/torch-cache OMP_NUM_THREADS=8 \\\n   .venv/bin/python scripts/run_study.py \\\n   --checkpoint checkpoints/jit-b-16.pth \\\n-  --output results/study-20261105-001 --resume\n+  --selection results/study-20261105-001/selection.json \\\n+  --output results/study-NEW\n ```\n \n-Reuse only complete matching stages. Partial generation is never overwritten. Final sample sizes are resource-limited; report each final FID and variability rather than asserting a population-level tolerance from screening results.\n+Reuse only complete matching stages under the same implementation/environment identity. The historical study is preserved; it must not be resumed with the changed implementation. Partial generation is never overwritten. Final sample sizes are resource-limited; report each final FID and variability rather than asserting a population-level tolerance from screening results. See the dated research log for the current attempt's status.\n \n ## Presentation assets\n \ndiff --git a/docs/implementation-plan.md b/docs/implementation-plan.md\nindex 4661186..fc67477 100644\n--- a/docs/implementation-plan.md\n+++ b/docs/implementation-plan.md\n@@ -42,6 +42,7 @@ Accept a stage only with complete artifacts, validated settings/counts, finite m\n - `docs/experiment-protocol.md`: frozen methodology, selection rules, controls and seed assignments.\n - `docs/experiment-results.md`: readable measured findings and limitations; link underlying evidence.\n - `docs/claims.md`: claims mapped to evidence and remaining uncertainty.\n+- `docs/literature.md`: primary sources, methodological motivation and boundaries of comparison.\n - `docs/jit-sampling-efficiency/`: proposal, editable source, presentation and outline. Keep the presentation at approximately six slides with only one page of preliminary numbers as requested.\n \n Literature framing remains that of the proposal: JiT supplies the model; DPM-Solver++ motivates efficient integration; Align Your Steps motivates schedule allocation. This implementation does not implement or benchmark those papers' methods. Its differentiating contribution is a controlled JiT comparison with actual compute accounting, paired inputs, held-out schedule selection and measured GPU latency. AB2 is an existing method, not a claimed new solver.\ndiff --git a/docs/research-log/2026-11-29.md b/docs/research-log/2026-11-29.md\nindex 18798a4..0eb6fa6 100644\n--- a/docs/research-log/2026-11-29.md\n+++ b/docs/research-log/2026-11-29.md\n@@ -18,3 +18,22 @@ TORCH_HOME=/mnt/research/jit-sampling/torch-cache OMP_NUM_THREADS=8 \\\n Next run: import `results/study-20261105-001/selection.json` into a new `results/study-20261129-001` attempt. Finalists and seeds are frozen, not retuned. Record stage progress and any failure here; publish measured final data only after audit and clean GPU exits.\n \n Post-change CPU suite: 37 tests, 36 passed and one explicit GPU test skipped (1.733 seconds). Report CLI structural smoke passed with zero, one and two fixture repeats, including missing SD for a single repeat. These temporary fixture reports were deleted and are not benchmark evidence. The existing uniform screen independently passed a full 32,000-PNG audit with pinned FID provenance. Compilation and `git diff --check` passed.\n+\n+Committed executable implementation as `141220bd9e38c0bbe4437793105bf89d62d07169` before launching the final study. The new attempt passed its own qualification and imported the original frozen selection after auditing historical stages. No executable source changes are made during the run. Primary literature pages were checked and linked in `docs/literature.md`.\n+\n+Publishing blocker: ordinary Git push has no HTTPS credentials; the connected GitHub app can read this repository but returned HTTP 403, \u201cResource not accessible by integration,\u201d on a tree write. No remote branch or commit was created. Requested machine Git authentication while experiments continue.\n+\n+Publishing resolved after checking the user's existing SSH setup: GitHub authenticated the loaded SSH key successfully. Configured only this repository's push URL to SSH, keeping HTTPS fetch, and pushed implementation commit `141220b` to `codex/reliable-study-execution`. No new credentials were installed or exposed.\n+\n+The pushed implementation's GitHub Actions CPU correctness workflow completed successfully: https://github.com/Zajason/Jit-Sampling-Efficiency/actions/runs/46292657696 . GPU checks remain local opt-in tests and are not claimed as CI GPU execution.\n+\n+Actual final-study launch command (parent log at `/mnt/research/jit-sampling/study-20261129-001.log`):\n+\n+```bash\n+TORCH_HOME=/mnt/research/jit-sampling/torch-cache \\\n+  MPLCONFIGDIR=/mnt/research/jit-sampling/matplotlib OMP_NUM_THREADS=8 \\\n+  .venv/bin/python scripts/run_study.py \\\n+  --checkpoint checkpoints/jit-b-16.pth \\\n+  --selection results/study-20261105-001/selection.json \\\n+  --output results/study-20261129-001\n+```\ndiff --git a/docs/validation.md b/docs/validation.md\nindex 4b9b7ae..5e3d7c7 100644\n--- a/docs/validation.md\n+++ b/docs/validation.md\n@@ -59,6 +59,27 @@ provenance. All 10 tests still pass. See `docs/experiment-results.md` for the\n measured tables and the NVIDIA UVM shutdown blocker that prevented starting\n the two larger final evaluations.\n \n-## Project registration\n+## CUDA qualification and reliability tests \u2014 29 November 2026\n+\n+The RTX 5080 passed new tensor, real pretrained-model, GPU Inception-feature and\n+post-exit health subprocess probes. Every worker exited cleanly. The model probe\n+required exact equality with official Euler/Heun generation at three steps and\n+finite full Heun-50 output. The metric probe used a zero tensor and measured no\n+FID; none of these probes is a generation benchmark.\n+\n+`JIT_RUN_GPU_TESTS=1 python -m unittest discover -s tests -v` passed all 37\n+tests. A subsequent CPU suite passed 36 tests with the one explicit GPU test\n+skipped. New tests cover settings/ranges/accounting, atomic records, corrupted\n+artifacts, dataset audits, FID provenance, missing final results and worker\n+crashes or hangs. Report CLI structural checks passed for zero, one and two\n+fixture repeats; temporary duplicated fixture data was never published as\n+experimental evidence.\n+\n+The 32,000-image historical uniform screen passed a fresh independent audit.\n+Current implementation and execution notes are in `docs/implementation-plan.md`\n+and `docs/research-log/2026-11-29.md`. Final benchmark completion is tracked\n+separately from these setup checks.\n+\n+## Project registration (historical)\n \n The local project folder and Git repository were created. Adding the folder to the Codex sidebar requires the user's project picker: no project-creation connector is available, and computer use explicitly prohibits operating the Codex app itself. No application database or internal configuration was modified as a workaround.\n",
+  "packages": [
+    "contourpy==1.4.0",
+    "cuda-bindings==13.4.4",
+    "cuda-pathfinder==1.8.4",
+    "cuda-toolkit==13.0.3.0",
+    "cycler==0.12.1",
+    "einops==0.8.2",
+    "filelock==4.2.4",
+    "fonttools==4.68.0",
+    "fsspec==2026.9.0",
+    "Jinja2==3.1.6",
+    "-e git+https://github.com/Zajason/Jit-Sampling-Efficiency@141220bd9e38c0bbe4437793105bf89d62d07169#egg=jit_sampling_efficiency",
+    "kiwisolver==1.5.1",
+    "lpips==0.1.4",
+    "MarkupSafe==3.0.3",
+    "matplotlib==3.11.2",
+    "mpmath==1.3.0",
+    "networkx==3.7",
+    "numpy==2.5.4",
+    "nvidia-cublas==13.1.1.3",
+    "nvidia-cuda-cupti==13.0.85",
+    "nvidia-cuda-nvrtc==13.0.88",
+    "nvidia-cuda-runtime==13.0.96",
+    "nvidia-cudnn-cu13==9.24.0.43",
+    "nvidia-cufft==12.0.0.61",
+    "nvidia-cufile==1.15.1.6",
+    "nvidia-curand==10.4.0.35",
+    "nvidia-cusolver==12.0.4.66",
+    "nvidia-cusparse==12.6.3.3",
+    "nvidia-cusparselt-cu13==0.8.1",
+    "nvidia-nccl-cu13==2.30.7",
+    "nvidia-nvjitlink==13.4.92",
+    "nvidia-nvshmem-cu13==3.4.5",
+    "nvidia-nvtx==13.0.85",
+    "packaging==26.3",
+    "pillow==13.0.0",
+    "pyparsing==3.3.3",
+    "python-dateutil==4.0.0",
+    "scipy==1.18.1",
+    "setuptools==78.1.0",
+    "sympy==1.14.0",
+    "torch==2.14.1+cu130",
+    "torch_fidelity @ git+https://github.com/LTH14/torch-fidelity.git@bfe72b995473e4fee9351705d7b005f17442a4ca",
+    "torchvision==0.29.1+cu130",
+    "tqdm==4.70.1",
+    "triton==3.8.0",
+    "typing_extensions==4.16.0",
+    "tzdata==2026.6"
+  ],
+  "fixed_settings": {
+    "model": "JiT-B/16",
+    "image_size": 256,
+    "ema": "model_ema1",
+    "cfg_interval": [
+      0.1,
+      1.0
+    ],
+    "t_eps": 0.05,
+    "noise_scale": 1.0,
+    "compile": false,
+    "tf32": false,
+    "reference": "heun_50"
+  },
+  "accounting": {
+    "heun_50": {
+      "solver_steps": 50,
+      "guided_velocity_evaluations": 99,
+      "actual_forward_calls_per_batch": 198,
+      "sample_equivalent_passes_per_image": 198,
+      "sample_equivalent_passes_per_full_batch": 792,
+      "generation_sample_equivalent_passes": 990000
+    },
+    "euler_25": {
+      "solver_steps": 25,
+      "guided_velocity_evaluations": 25,
+      "actual_forward_calls_per_batch": 50,
+      "sample_equivalent_passes_per_image": 50,
+      "sample_equivalent_passes_per_full_batch": 200,
+      "generation_sample_equivalent_passes": 250000
+    },
+    "ab2_25": {
+      "solver_steps": 25,
+      "guided_velocity_evaluations": 25,
+      "actual_forward_calls_per_batch": 50,
+      "sample_equivalent_passes_per_image": 50,
+      "sample_equivalent_passes_per_full_batch": 200,
+      "generation_sample_equivalent_passes": 250000
+    }
+  },
+  "nvidia_smi": "NVIDIA GeForce RTX 5080, 580.178.04, 16303 MiB",
+  "identity": {
+    "settings": {
+      "batch_size": 4,
+      "warmup": 2,
+      "repeats": 7,
+      "precision": "bf16",
+      "cfg": 3.0,
+      "description": "Controlled study stage; frozen settings",
+      "samples": 5000,
+      "seed": 20291106,
+      "configurations": [
+        "heun_50",
+        "euler_25",
+        "ab2_25"
+      ],
+      "additional_configurations": []
+    },
+    "checkpoint_sha256": "4ebcf24698748548d13bef1b4c3b26c72c6ec2bc633002b3f558697920cb2695",
+    "upstream": {
+      "repository": "https://github.com/LTH14/JiT",
+      "revision": "cbc743a2ada5e9762697da2c83f8c4f8379e8c17",
+      "files": {
+        "denoiser.py": "3649319428f758080828b164266284a75dcd73b53ce81827302be0824bca91a4",
+        "model_jit.py": "0293a23c01312317701c96704b85e7fe00b15d9261aa845731ea434103fd7563",
+        "util/model_util.py": "f4f35cc86a41b374d9e3654c8a2cddc12fbb11d41a28d24f05cf667c008b912e",
+        "main_jit.py": "00bf2423d4b28a66748a1d7695b392687e7fe32c032d61c47710f010740ce6c2",
+        "engine_jit.py": "f3ef5b5df80734a4033da7e613325f7be5ef187c582dba1ea59d169ce1fbb3ce",
+        "README.md": "1015d58695f22f3a3096549484413de87b76e9b9ae30e913fb15a34ccfcc12ef",
+        "LICENSE": "27658d5a15c520f7029fd1218696517e8d6b362c10d11c7e2a8e1977a0d7beb8",
+        "fid_stats/jit_in256_stats.npz": "412046720c0d496dc6d72a30eac3e22b9ef6ddac3501cce7f996674ad227ba4c"
+      }
+    },
+    "source": {
+      "sha256": "7e3a33e3cabae460c1b8f521265a6ea028d24e42dd77c7cace3ec7018c5e4cdd",
+      "files": {
+        "src/jit_pilot/__init__.py": "aed49dd168be78561b82473b99a9a5d4d550e46a7802d0640b3c463f59eb21da",
+        "src/jit_pilot/accounting.py": "5f8e48c0aedd26180b1a151bf2a31fa2696546ad74210ad975c041526a8f1c95",
+        "src/jit_pilot/analysis.py": "e6587a0b471ff5c7a641d9a3b3276d289649b6626f230e28eb54aff834960b63",
+        "src/jit_pilot/audit.py": "893ee7c0cd29cc5ad35ade89bb36a579591b3cfc85fe594a97004ec4f6f2c443",
+        "src/jit_pilot/config.py": "c4cc7e72f2fba0fcef774d0bf7f49c32f4367e8545bc5aba659119afbf4a0f79",
+        "src/jit_pilot/fid.py": "83913a1196c5c5b19acdaffd27027ad9d0dfb146dff7ac4783e800f4bb2d7e0b",
+        "src/jit_pilot/lifecycle.py": "bc9945e7826d11544d6387636a8d1a5c7997273db81fc5bd3fbc1d6c46c184d7",
+        "src/jit_pilot/preflight.py": "56d0779fe4955bb64b2f326539917b1bfcaa825bc45d582ac1fe4214e0e994c6",
+        "src/jit_pilot/provenance.py": "ed36438a6f11bca9c34368a0568609764fd148459d7c4167c9abc6674dfb74c3",
+        "src/jit_pilot/run.py": "5ed1ed7183e0826dcbcbbc2f514aaa8f3eac8245bb8482854757446deca35b6e",
+        "src/jit_pilot/samplers.py": "a22bc0d773d254d8310e54fd5edf7e3338abeee20987410efec2ad6a30bb8a8a",
+        "src/jit_pilot/schedules.py": "3fc4d4ea4dcaddcdba2b410e43d7d7f439fac11132bb19960f7b14d3ced32e20",
+        "src/jit_pilot/upstream.py": "a0a220c034d40b89b238b631b8b16a82429be2d1384924ac13a636bc8891f199",
+        "scripts/archive_results.py": "41329342dfcbc932bd7a4f276ca7e96aec000c0cfb2d8163ed0cfcedc67de8e0",
+        "scripts/audit_run.py": "24c4bf9c0f1e049333139302b35d84f3dcf84d576685a027b912fe5b61e5705a",
+        "scripts/bootstrap_upstream.py": "67b18110a9a1a3238be8c30c41cc9a3a6020afbdc490efbc901837deeba543b6",
+        "scripts/capture_intermediates.py": "11a5cf95498b20518d8dcca3e0699649b459afa4adaf6d025935c7ce59520060",
+        "scripts/check_environment.py": "63b409a152ebcadd2a09189dbad147c333e6650efa0631d0782c616dd7e1b24d",
+        "scripts/export_study.py": "bd4064819db567d2495ee320bfef59be106ff09e9e95732e4248f68135bea5d5",
+        "scripts/install_fid.py": "d30612abd1e8cb07cce6407be65e436b1ef468c47be48395d5d9f922d143b913",
+        "scripts/plan.py": "4bd4d387ba59812458c04bbe2678a96d81d3f6ed5fabf032a136b5ecf3d4b42c",
+        "scripts/run_study.py": "0fedb1f7da14c335bbfc390e6a1895177584d2153d5778c47f42916268afc18f"
+      },
+      "git_revision": "141220bd9e38c0bbe4437793105bf89d62d07169"
+    },
+    "environment": {
+      "torch": "2.14.1+cu130",
+      "cuda": "13.0",
+      "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "gpu_capability": [
+        12,
+        0
+      ],
+      "packages": [
+        "contourpy==1.4.0",
+        "cuda-bindings==13.4.4",
+        "cuda-pathfinder==1.8.4",
+        "cuda-toolkit==13.0.3.0",
+        "cycler==0.12.1",
+        "einops==0.8.2",
+        "filelock==4.2.4",
+        "fonttools==4.68.0",
+        "fsspec==2026.9.0",
+        "Jinja2==3.1.6",
+        "-e git+https://github.com/Zajason/Jit-Sampling-Efficiency@141220bd9e38c0bbe4437793105bf89d62d07169#egg=jit_sampling_efficiency",
+        "kiwisolver==1.5.1",
+        "lpips==0.1.4",
+        "MarkupSafe==3.0.3",
+        "matplotlib==3.11.2",
+        "mpmath==1.3.0",
+        "networkx==3.7",
+        "numpy==2.5.4",
+        "nvidia-cublas==13.1.1.3",
+        "nvidia-cuda-cupti==13.0.85",
+        "nvidia-cuda-nvrtc==13.0.88",
+        "nvidia-cuda-runtime==13.0.96",
+        "nvidia-cudnn-cu13==9.24.0.43",
+        "nvidia-cufft==12.0.0.61",
+        "nvidia-cufile==1.15.1.6",
+        "nvidia-curand==10.4.0.35",
+        "nvidia-cusolver==12.0.4.66",
+        "nvidia-cusparse==12.6.3.3",
+        "nvidia-cusparselt-cu13==0.8.1",
+        "nvidia-nccl-cu13==2.30.7",
+        "nvidia-nvjitlink==13.4.92",
+        "nvidia-nvshmem-cu13==3.4.5",
+        "nvidia-nvtx==13.0.85",
+        "packaging==26.3",
+        "pillow==13.0.0",
+        "pyparsing==3.3.3",
+        "python-dateutil==4.0.0",
+        "scipy==1.18.1",
+        "setuptools==78.1.0",
+        "sympy==1.14.0",
+        "torch==2.14.1+cu130",
+        "torch_fidelity @ git+https://github.com/LTH14/torch-fidelity.git@bfe72b995473e4fee9351705d7b005f17442a4ca",
+        "torchvision==0.29.1+cu130",
+        "tqdm==4.70.1",
+        "triton==3.8.0",
+        "typing_extensions==4.16.0",
+        "tzdata==2026.6"
+      ],
+      "nvidia_smi": "NVIDIA GeForce RTX 5080, 580.178.04, 16303 MiB"
+    },
+    "sha256": "8f52ba262bc8e051412148ff68f519d172b9eb7c1bc5a62fb4c99e2682290abc"
+  }
+}

@@ -1,0 +1,297 @@
+{
+  "status": "healthy",
+  "probes": [
+    {
+      "status": "complete",
+      "mode": "tensor",
+      "timed": false,
+      "environment": {
+        "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+        "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+        "packages": {
+          "torch": "2.14.1+cu130",
+          "torchvision": "0.29.1+cu130",
+          "numpy": "2.5.4",
+          "Pillow": "13.0.0",
+          "einops": "0.8.2",
+          "torch-fidelity": "0.4.0b0"
+        },
+        "cuda": "13.0",
+        "gpu": "NVIDIA GeForce RTX 5080",
+        "capability": [
+          12,
+          0
+        ],
+        "driver": "580.178.04"
+      },
+      "upstream": {
+        "repository": "https://github.com/LTH14/JiT",
+        "revision": "cbc743a2ada5e9762697da2c83f8c4f8379e8c17",
+        "files": {
+          "denoiser.py": "3649319428f758080828b164266284a75dcd73b53ce81827302be0824bca91a4",
+          "model_jit.py": "0293a23c01312317701c96704b85e7fe00b15d9261aa845731ea434103fd7563",
+          "util/model_util.py": "f4f35cc86a41b374d9e3654c8a2cddc12fbb11d41a28d24f05cf667c008b912e",
+          "main_jit.py": "00bf2423d4b28a66748a1d7695b392687e7fe32c032d61c47710f010740ce6c2",
+          "engine_jit.py": "f3ef5b5df80734a4033da7e613325f7be5ef187c582dba1ea59d169ce1fbb3ce",
+          "README.md": "1015d58695f22f3a3096549484413de87b76e9b9ae30e913fb15a34ccfcc12ef",
+          "LICENSE": "27658d5a15c520f7029fd1218696517e8d6b362c10d11c7e2a8e1977a0d7beb8",
+          "fid_stats/jit_in256_stats.npz": "412046720c0d496dc6d72a30eac3e22b9ef6ddac3501cce7f996674ad227ba4c"
+        }
+      },
+      "source": {
+        "sha256": "7e3a33e3cabae460c1b8f521265a6ea028d24e42dd77c7cace3ec7018c5e4cdd",
+        "files": {
+          "src/jit_pilot/__init__.py": "aed49dd168be78561b82473b99a9a5d4d550e46a7802d0640b3c463f59eb21da",
+          "src/jit_pilot/accounting.py": "5f8e48c0aedd26180b1a151bf2a31fa2696546ad74210ad975c041526a8f1c95",
+          "src/jit_pilot/analysis.py": "e6587a0b471ff5c7a641d9a3b3276d289649b6626f230e28eb54aff834960b63",
+          "src/jit_pilot/audit.py": "893ee7c0cd29cc5ad35ade89bb36a579591b3cfc85fe594a97004ec4f6f2c443",
+          "src/jit_pilot/config.py": "c4cc7e72f2fba0fcef774d0bf7f49c32f4367e8545bc5aba659119afbf4a0f79",
+          "src/jit_pilot/fid.py": "83913a1196c5c5b19acdaffd27027ad9d0dfb146dff7ac4783e800f4bb2d7e0b",
+          "src/jit_pilot/lifecycle.py": "bc9945e7826d11544d6387636a8d1a5c7997273db81fc5bd3fbc1d6c46c184d7",
+          "src/jit_pilot/preflight.py": "56d0779fe4955bb64b2f326539917b1bfcaa825bc45d582ac1fe4214e0e994c6",
+          "src/jit_pilot/provenance.py": "ed36438a6f11bca9c34368a0568609764fd148459d7c4167c9abc6674dfb74c3",
+          "src/jit_pilot/run.py": "5ed1ed7183e0826dcbcbbc2f514aaa8f3eac8245bb8482854757446deca35b6e",
+          "src/jit_pilot/samplers.py": "a22bc0d773d254d8310e54fd5edf7e3338abeee20987410efec2ad6a30bb8a8a",
+          "src/jit_pilot/schedules.py": "3fc4d4ea4dcaddcdba2b410e43d7d7f439fac11132bb19960f7b14d3ced32e20",
+          "src/jit_pilot/upstream.py": "a0a220c034d40b89b238b631b8b16a82429be2d1384924ac13a636bc8891f199",
+          "scripts/archive_results.py": "41329342dfcbc932bd7a4f276ca7e96aec000c0cfb2d8163ed0cfcedc67de8e0",
+          "scripts/audit_run.py": "24c4bf9c0f1e049333139302b35d84f3dcf84d576685a027b912fe5b61e5705a",
+          "scripts/bootstrap_upstream.py": "67b18110a9a1a3238be8c30c41cc9a3a6020afbdc490efbc901837deeba543b6",
+          "scripts/capture_intermediates.py": "11a5cf95498b20518d8dcca3e0699649b459afa4adaf6d025935c7ce59520060",
+          "scripts/check_environment.py": "63b409a152ebcadd2a09189dbad147c333e6650efa0631d0782c616dd7e1b24d",
+          "scripts/export_study.py": "bd4064819db567d2495ee320bfef59be106ff09e9e95732e4248f68135bea5d5",
+          "scripts/install_fid.py": "d30612abd1e8cb07cce6407be65e436b1ef468c47be48395d5d9f922d143b913",
+          "scripts/plan.py": "4bd4d387ba59812458c04bbe2678a96d81d3f6ed5fabf032a136b5ecf3d4b42c",
+          "scripts/run_study.py": "0fedb1f7da14c335bbfc390e6a1895177584d2153d5778c47f42916268afc18f"
+        },
+        "git_revision": "141220bd9e38c0bbe4437793105bf89d62d07169"
+      }
+    },
+    {
+      "status": "complete",
+      "mode": "model",
+      "timed": false,
+      "environment": {
+        "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+        "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+        "packages": {
+          "torch": "2.14.1+cu130",
+          "torchvision": "0.29.1+cu130",
+          "numpy": "2.5.4",
+          "Pillow": "13.0.0",
+          "einops": "0.8.2",
+          "torch-fidelity": "0.4.0b0"
+        },
+        "cuda": "13.0",
+        "gpu": "NVIDIA GeForce RTX 5080",
+        "capability": [
+          12,
+          0
+        ],
+        "driver": "580.178.04"
+      },
+      "upstream": {
+        "repository": "https://github.com/LTH14/JiT",
+        "revision": "cbc743a2ada5e9762697da2c83f8c4f8379e8c17",
+        "files": {
+          "denoiser.py": "3649319428f758080828b164266284a75dcd73b53ce81827302be0824bca91a4",
+          "model_jit.py": "0293a23c01312317701c96704b85e7fe00b15d9261aa845731ea434103fd7563",
+          "util/model_util.py": "f4f35cc86a41b374d9e3654c8a2cddc12fbb11d41a28d24f05cf667c008b912e",
+          "main_jit.py": "00bf2423d4b28a66748a1d7695b392687e7fe32c032d61c47710f010740ce6c2",
+          "engine_jit.py": "f3ef5b5df80734a4033da7e613325f7be5ef187c582dba1ea59d169ce1fbb3ce",
+          "README.md": "1015d58695f22f3a3096549484413de87b76e9b9ae30e913fb15a34ccfcc12ef",
+          "LICENSE": "27658d5a15c520f7029fd1218696517e8d6b362c10d11c7e2a8e1977a0d7beb8",
+          "fid_stats/jit_in256_stats.npz": "412046720c0d496dc6d72a30eac3e22b9ef6ddac3501cce7f996674ad227ba4c"
+        }
+      },
+      "source": {
+        "sha256": "7e3a33e3cabae460c1b8f521265a6ea028d24e42dd77c7cace3ec7018c5e4cdd",
+        "files": {
+          "src/jit_pilot/__init__.py": "aed49dd168be78561b82473b99a9a5d4d550e46a7802d0640b3c463f59eb21da",
+          "src/jit_pilot/accounting.py": "5f8e48c0aedd26180b1a151bf2a31fa2696546ad74210ad975c041526a8f1c95",
+          "src/jit_pilot/analysis.py": "e6587a0b471ff5c7a641d9a3b3276d289649b6626f230e28eb54aff834960b63",
+          "src/jit_pilot/audit.py": "893ee7c0cd29cc5ad35ade89bb36a579591b3cfc85fe594a97004ec4f6f2c443",
+          "src/jit_pilot/config.py": "c4cc7e72f2fba0fcef774d0bf7f49c32f4367e8545bc5aba659119afbf4a0f79",
+          "src/jit_pilot/fid.py": "83913a1196c5c5b19acdaffd27027ad9d0dfb146dff7ac4783e800f4bb2d7e0b",
+          "src/jit_pilot/lifecycle.py": "bc9945e7826d11544d6387636a8d1a5c7997273db81fc5bd3fbc1d6c46c184d7",
+          "src/jit_pilot/preflight.py": "56d0779fe4955bb64b2f326539917b1bfcaa825bc45d582ac1fe4214e0e994c6",
+          "src/jit_pilot/provenance.py": "ed36438a6f11bca9c34368a0568609764fd148459d7c4167c9abc6674dfb74c3",
+          "src/jit_pilot/run.py": "5ed1ed7183e0826dcbcbbc2f514aaa8f3eac8245bb8482854757446deca35b6e",
+          "src/jit_pilot/samplers.py": "a22bc0d773d254d8310e54fd5edf7e3338abeee20987410efec2ad6a30bb8a8a",
+          "src/jit_pilot/schedules.py": "3fc4d4ea4dcaddcdba2b410e43d7d7f439fac11132bb19960f7b14d3ced32e20",
+          "src/jit_pilot/upstream.py": "a0a220c034d40b89b238b631b8b16a82429be2d1384924ac13a636bc8891f199",
+          "scripts/archive_results.py": "41329342dfcbc932bd7a4f276ca7e96aec000c0cfb2d8163ed0cfcedc67de8e0",
+          "scripts/audit_run.py": "24c4bf9c0f1e049333139302b35d84f3dcf84d576685a027b912fe5b61e5705a",
+          "scripts/bootstrap_upstream.py": "67b18110a9a1a3238be8c30c41cc9a3a6020afbdc490efbc901837deeba543b6",
+          "scripts/capture_intermediates.py": "11a5cf95498b20518d8dcca3e0699649b459afa4adaf6d025935c7ce59520060",
+          "scripts/check_environment.py": "63b409a152ebcadd2a09189dbad147c333e6650efa0631d0782c616dd7e1b24d",
+          "scripts/export_study.py": "bd4064819db567d2495ee320bfef59be106ff09e9e95732e4248f68135bea5d5",
+          "scripts/install_fid.py": "d30612abd1e8cb07cce6407be65e436b1ef468c47be48395d5d9f922d143b913",
+          "scripts/plan.py": "4bd4d387ba59812458c04bbe2678a96d81d3f6ed5fabf032a136b5ecf3d4b42c",
+          "scripts/run_study.py": "0fedb1f7da14c335bbfc390e6a1895177584d2153d5778c47f42916268afc18f"
+        },
+        "git_revision": "141220bd9e38c0bbe4437793105bf89d62d07169"
+      },
+      "checkpoint_sha256": "4ebcf24698748548d13bef1b4c3b26c72c6ec2bc633002b3f558697920cb2695",
+      "pretrained_parity": "exact Euler/Heun at 3 steps",
+      "generated_shape": [
+        1,
+        3,
+        256,
+        256
+      ]
+    },
+    {
+      "status": "complete",
+      "mode": "metric",
+      "timed": false,
+      "environment": {
+        "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+        "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+        "packages": {
+          "torch": "2.14.1+cu130",
+          "torchvision": "0.29.1+cu130",
+          "numpy": "2.5.4",
+          "Pillow": "13.0.0",
+          "einops": "0.8.2",
+          "torch-fidelity": "0.4.0b0"
+        },
+        "cuda": "13.0",
+        "gpu": "NVIDIA GeForce RTX 5080",
+        "capability": [
+          12,
+          0
+        ],
+        "driver": "580.178.04"
+      },
+      "upstream": {
+        "repository": "https://github.com/LTH14/JiT",
+        "revision": "cbc743a2ada5e9762697da2c83f8c4f8379e8c17",
+        "files": {
+          "denoiser.py": "3649319428f758080828b164266284a75dcd73b53ce81827302be0824bca91a4",
+          "model_jit.py": "0293a23c01312317701c96704b85e7fe00b15d9261aa845731ea434103fd7563",
+          "util/model_util.py": "f4f35cc86a41b374d9e3654c8a2cddc12fbb11d41a28d24f05cf667c008b912e",
+          "main_jit.py": "00bf2423d4b28a66748a1d7695b392687e7fe32c032d61c47710f010740ce6c2",
+          "engine_jit.py": "f3ef5b5df80734a4033da7e613325f7be5ef187c582dba1ea59d169ce1fbb3ce",
+          "README.md": "1015d58695f22f3a3096549484413de87b76e9b9ae30e913fb15a34ccfcc12ef",
+          "LICENSE": "27658d5a15c520f7029fd1218696517e8d6b362c10d11c7e2a8e1977a0d7beb8",
+          "fid_stats/jit_in256_stats.npz": "412046720c0d496dc6d72a30eac3e22b9ef6ddac3501cce7f996674ad227ba4c"
+        }
+      },
+      "source": {
+        "sha256": "7e3a33e3cabae460c1b8f521265a6ea028d24e42dd77c7cace3ec7018c5e4cdd",
+        "files": {
+          "src/jit_pilot/__init__.py": "aed49dd168be78561b82473b99a9a5d4d550e46a7802d0640b3c463f59eb21da",
+          "src/jit_pilot/accounting.py": "5f8e48c0aedd26180b1a151bf2a31fa2696546ad74210ad975c041526a8f1c95",
+          "src/jit_pilot/analysis.py": "e6587a0b471ff5c7a641d9a3b3276d289649b6626f230e28eb54aff834960b63",
+          "src/jit_pilot/audit.py": "893ee7c0cd29cc5ad35ade89bb36a579591b3cfc85fe594a97004ec4f6f2c443",
+          "src/jit_pilot/config.py": "c4cc7e72f2fba0fcef774d0bf7f49c32f4367e8545bc5aba659119afbf4a0f79",
+          "src/jit_pilot/fid.py": "83913a1196c5c5b19acdaffd27027ad9d0dfb146dff7ac4783e800f4bb2d7e0b",
+          "src/jit_pilot/lifecycle.py": "bc9945e7826d11544d6387636a8d1a5c7997273db81fc5bd3fbc1d6c46c184d7",
+          "src/jit_pilot/preflight.py": "56d0779fe4955bb64b2f326539917b1bfcaa825bc45d582ac1fe4214e0e994c6",
+          "src/jit_pilot/provenance.py": "ed36438a6f11bca9c34368a0568609764fd148459d7c4167c9abc6674dfb74c3",
+          "src/jit_pilot/run.py": "5ed1ed7183e0826dcbcbbc2f514aaa8f3eac8245bb8482854757446deca35b6e",
+          "src/jit_pilot/samplers.py": "a22bc0d773d254d8310e54fd5edf7e3338abeee20987410efec2ad6a30bb8a8a",
+          "src/jit_pilot/schedules.py": "3fc4d4ea4dcaddcdba2b410e43d7d7f439fac11132bb19960f7b14d3ced32e20",
+          "src/jit_pilot/upstream.py": "a0a220c034d40b89b238b631b8b16a82429be2d1384924ac13a636bc8891f199",
+          "scripts/archive_results.py": "41329342dfcbc932bd7a4f276ca7e96aec000c0cfb2d8163ed0cfcedc67de8e0",
+          "scripts/audit_run.py": "24c4bf9c0f1e049333139302b35d84f3dcf84d576685a027b912fe5b61e5705a",
+          "scripts/bootstrap_upstream.py": "67b18110a9a1a3238be8c30c41cc9a3a6020afbdc490efbc901837deeba543b6",
+          "scripts/capture_intermediates.py": "11a5cf95498b20518d8dcca3e0699649b459afa4adaf6d025935c7ce59520060",
+          "scripts/check_environment.py": "63b409a152ebcadd2a09189dbad147c333e6650efa0631d0782c616dd7e1b24d",
+          "scripts/export_study.py": "bd4064819db567d2495ee320bfef59be106ff09e9e95732e4248f68135bea5d5",
+          "scripts/install_fid.py": "d30612abd1e8cb07cce6407be65e436b1ef468c47be48395d5d9f922d143b913",
+          "scripts/plan.py": "4bd4d387ba59812458c04bbe2678a96d81d3f6ed5fabf032a136b5ecf3d4b42c",
+          "scripts/run_study.py": "0fedb1f7da14c335bbfc390e6a1895177584d2153d5778c47f42916268afc18f"
+        },
+        "git_revision": "141220bd9e38c0bbe4437793105bf89d62d07169"
+      },
+      "metric_probe": "GPU feature extraction smoke test on zero tensor; no FID measured"
+    },
+    {
+      "status": "complete",
+      "mode": "health",
+      "timed": false,
+      "environment": {
+        "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+        "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+        "packages": {
+          "torch": "2.14.1+cu130",
+          "torchvision": "0.29.1+cu130",
+          "numpy": "2.5.4",
+          "Pillow": "13.0.0",
+          "einops": "0.8.2",
+          "torch-fidelity": "0.4.0b0"
+        },
+        "cuda": "13.0",
+        "gpu": "NVIDIA GeForce RTX 5080",
+        "capability": [
+          12,
+          0
+        ],
+        "driver": "580.178.04"
+      },
+      "upstream": {
+        "repository": "https://github.com/LTH14/JiT",
+        "revision": "cbc743a2ada5e9762697da2c83f8c4f8379e8c17",
+        "files": {
+          "denoiser.py": "3649319428f758080828b164266284a75dcd73b53ce81827302be0824bca91a4",
+          "model_jit.py": "0293a23c01312317701c96704b85e7fe00b15d9261aa845731ea434103fd7563",
+          "util/model_util.py": "f4f35cc86a41b374d9e3654c8a2cddc12fbb11d41a28d24f05cf667c008b912e",
+          "main_jit.py": "00bf2423d4b28a66748a1d7695b392687e7fe32c032d61c47710f010740ce6c2",
+          "engine_jit.py": "f3ef5b5df80734a4033da7e613325f7be5ef187c582dba1ea59d169ce1fbb3ce",
+          "README.md": "1015d58695f22f3a3096549484413de87b76e9b9ae30e913fb15a34ccfcc12ef",
+          "LICENSE": "27658d5a15c520f7029fd1218696517e8d6b362c10d11c7e2a8e1977a0d7beb8",
+          "fid_stats/jit_in256_stats.npz": "412046720c0d496dc6d72a30eac3e22b9ef6ddac3501cce7f996674ad227ba4c"
+        }
+      },
+      "source": {
+        "sha256": "7e3a33e3cabae460c1b8f521265a6ea028d24e42dd77c7cace3ec7018c5e4cdd",
+        "files": {
+          "src/jit_pilot/__init__.py": "aed49dd168be78561b82473b99a9a5d4d550e46a7802d0640b3c463f59eb21da",
+          "src/jit_pilot/accounting.py": "5f8e48c0aedd26180b1a151bf2a31fa2696546ad74210ad975c041526a8f1c95",
+          "src/jit_pilot/analysis.py": "e6587a0b471ff5c7a641d9a3b3276d289649b6626f230e28eb54aff834960b63",
+          "src/jit_pilot/audit.py": "893ee7c0cd29cc5ad35ade89bb36a579591b3cfc85fe594a97004ec4f6f2c443",
+          "src/jit_pilot/config.py": "c4cc7e72f2fba0fcef774d0bf7f49c32f4367e8545bc5aba659119afbf4a0f79",
+          "src/jit_pilot/fid.py": "83913a1196c5c5b19acdaffd27027ad9d0dfb146dff7ac4783e800f4bb2d7e0b",
+          "src/jit_pilot/lifecycle.py": "bc9945e7826d11544d6387636a8d1a5c7997273db81fc5bd3fbc1d6c46c184d7",
+          "src/jit_pilot/preflight.py": "56d0779fe4955bb64b2f326539917b1bfcaa825bc45d582ac1fe4214e0e994c6",
+          "src/jit_pilot/provenance.py": "ed36438a6f11bca9c34368a0568609764fd148459d7c4167c9abc6674dfb74c3",
+          "src/jit_pilot/run.py": "5ed1ed7183e0826dcbcbbc2f514aaa8f3eac8245bb8482854757446deca35b6e",
+          "src/jit_pilot/samplers.py": "a22bc0d773d254d8310e54fd5edf7e3338abeee20987410efec2ad6a30bb8a8a",
+          "src/jit_pilot/schedules.py": "3fc4d4ea4dcaddcdba2b410e43d7d7f439fac11132bb19960f7b14d3ced32e20",
+          "src/jit_pilot/upstream.py": "a0a220c034d40b89b238b631b8b16a82429be2d1384924ac13a636bc8891f199",
+          "scripts/archive_results.py": "41329342dfcbc932bd7a4f276ca7e96aec000c0cfb2d8163ed0cfcedc67de8e0",
+          "scripts/audit_run.py": "24c4bf9c0f1e049333139302b35d84f3dcf84d576685a027b912fe5b61e5705a",
+          "scripts/bootstrap_upstream.py": "67b18110a9a1a3238be8c30c41cc9a3a6020afbdc490efbc901837deeba543b6",
+          "scripts/capture_intermediates.py": "11a5cf95498b20518d8dcca3e0699649b459afa4adaf6d025935c7ce59520060",
+          "scripts/check_environment.py": "63b409a152ebcadd2a09189dbad147c333e6650efa0631d0782c616dd7e1b24d",
+          "scripts/export_study.py": "bd4064819db567d2495ee320bfef59be106ff09e9e95732e4248f68135bea5d5",
+          "scripts/install_fid.py": "d30612abd1e8cb07cce6407be65e436b1ef468c47be48395d5d9f922d143b913",
+          "scripts/plan.py": "4bd4d387ba59812458c04bbe2678a96d81d3f6ed5fabf032a136b5ecf3d4b42c",
+          "scripts/run_study.py": "0fedb1f7da14c335bbfc390e6a1895177584d2153d5778c47f42916268afc18f"
+        },
+        "git_revision": "141220bd9e38c0bbe4437793105bf89d62d07169"
+      }
+    }
+  ],
+  "environment": {
+    "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+    "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "packages": {
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.1+cu130",
+      "numpy": "2.5.4",
+      "Pillow": "13.0.0",
+      "einops": "0.8.2",
+      "torch-fidelity": "0.4.0b0"
+    },
+    "cuda": "13.0",
+    "gpu": "NVIDIA GeForce RTX 5080",
+    "capability": [
+      12,
+      0
+    ],
+    "driver": "580.178.04"
+  }
+}

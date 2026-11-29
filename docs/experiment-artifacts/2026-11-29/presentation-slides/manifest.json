@@ -1,0 +1,9 @@
+{
+  "slide_count": 6,
+  "measured_result_slide": 6,
+  "pptx_sha256": "aa7224191d80e3965555d611f22ca8e6b394bcacef319fe647199e6e579388bc",
+  "reference_sha256": "485ad4f0c767cc32cd0f7549cc207d3931e8cecc0cb85332b6dfeacf7ab8a4c0",
+  "builder_sha256": "81d2a5e0a7bb18ebd7cf7f4433d1cd6941199689fc4fc89dbb82ed72d860ace5",
+  "runtime_bundle": "26.1123.11515",
+  "measurement_source": "../figures/final-summary.json"
+}

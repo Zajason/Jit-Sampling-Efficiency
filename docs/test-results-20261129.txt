@@ -1,0 +1,60 @@
+test_duplicate_seeds_and_unequal_counts_rejected (test_analysis.AnalysisTests.test_duplicate_seeds_and_unequal_counts_rejected) ... /home/zajason/dev/advanced_ai/Jit-Sampling-Efficiency/src/jit_pilot/analysis.py:13: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/zajason/dev/advanced_ai/Jit-Sampling-Efficiency/docs/experiment-artifacts/2026-11-05/uniform-screen/summary.csv' mode='r' encoding='UTF-8'>
+  settings=manifest['settings'];rows=list(csv.DictReader((root/'summary.csv').open()))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_incomplete_generation_rejected (test_analysis.AnalysisTests.test_incomplete_generation_rejected) ... ok
+test_missing_final_fid_yields_no_conclusion (test_analysis.AnalysisTests.test_missing_final_fid_yields_no_conclusion) ... ok
+test_one_repeat_has_no_sd (test_analysis.AnalysisTests.test_one_repeat_has_no_sd) ... ok
+test_pareto_excludes_dominated_points (test_analysis.AnalysisTests.test_pareto_excludes_dominated_points) ... ok
+test_two_repeats_and_target_calculation (test_analysis.AnalysisTests.test_two_repeats_and_target_calculation) ... ok
+test_fixture_is_audited (test_audit.AuditTests.test_fixture_is_audited) ... /home/zajason/dev/advanced_ai/Jit-Sampling-Efficiency/src/jit_pilot/audit.py:57: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpfcnueh1u/summary.csv' mode='r' encoding='UTF-8'>
+  rows=list(csv.DictReader((root/'summary.csv').open()))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_incomplete_and_tampered_artifacts (test_audit.AuditTests.test_incomplete_and_tampered_artifacts) ... /home/zajason/dev/advanced_ai/Jit-Sampling-Efficiency/src/jit_pilot/audit.py:57: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp60w3gtmg/summary.csv' mode='r' encoding='UTF-8'>
+  rows=list(csv.DictReader((root/'summary.csv').open()))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_incorrect_summary (test_audit.AuditTests.test_incorrect_summary) ... /home/zajason/dev/advanced_ai/Jit-Sampling-Efficiency/src/jit_pilot/audit.py:57: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpijxciyi_/summary.csv' mode='r' encoding='UTF-8'>
+  rows=list(csv.DictReader((root/'summary.csv').open()))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_missing_or_corrupt_image (test_audit.AuditTests.test_missing_or_corrupt_image) ... /home/zajason/dev/advanced_ai/Jit-Sampling-Efficiency/src/jit_pilot/audit.py:57: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp4ntjv429/summary.csv' mode='r' encoding='UTF-8'>
+  rows=list(csv.DictReader((root/'summary.csv').open()))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_wrong_image_shape (test_audit.AuditTests.test_wrong_image_shape) ... /home/zajason/dev/advanced_ai/Jit-Sampling-Efficiency/src/jit_pilot/audit.py:57: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpwl0cr2k6/summary.csv' mode='r' encoding='UTF-8'>
+  rows=list(csv.DictReader((root/'summary.csv').open()))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_wrong_pair_assignment (test_audit.AuditTests.test_wrong_pair_assignment) ... ok
+test_first_ema_overrides_parameters_and_base_buffers_survive (test_checkpoint.CheckpointTests.test_first_ema_overrides_parameters_and_base_buffers_survive) ... ok
+test_raw_weights_and_missing_ema_are_rejected (test_checkpoint.CheckpointTests.test_raw_weights_and_missing_ema_are_rejected) ... ok
+test_official_parity_generation_and_clean_exit (test_gpu.PretrainedGpuTests.test_official_parity_generation_and_clean_exit) ... ok
+test_all_committed_configs (test_infrastructure.ConfigTests.test_all_committed_configs) ... ok
+test_invalid_settings (test_infrastructure.ConfigTests.test_invalid_settings) ... ok
+test_seed_ranges_include_all_image_ids (test_infrastructure.ConfigTests.test_seed_ranges_include_all_image_ids) ... ok
+test_study_budgets_and_counts (test_infrastructure.ConfigTests.test_study_budgets_and_counts) ... ok
+test_clean_exit (test_infrastructure.LifecycleTests.test_clean_exit) ... ok
+test_crash (test_infrastructure.LifecycleTests.test_crash) ... ok
+test_hang_after_saved_artifact_is_failure (test_infrastructure.LifecycleTests.test_hang_after_saved_artifact_is_failure) ... ok
+test_hang_before_artifact (test_infrastructure.LifecycleTests.test_hang_before_artifact) ... ok
+test_success_exit_without_required_artifacts (test_infrastructure.LifecycleTests.test_success_exit_without_required_artifacts) ... ok
+test_atomic_write_and_corruption_detection (test_infrastructure.ProvenanceTests.test_atomic_write_and_corruption_detection) ... ok
+test_fid_provenance_and_nonfinite (test_infrastructure.ProvenanceTests.test_fid_provenance_and_nonfinite) ... ok
+test_identity_changes (test_infrastructure.ProvenanceTests.test_identity_changes) ... ok
+test_receipt_rejects_escape (test_infrastructure.ProvenanceTests.test_receipt_rejects_escape) ... ok
+test_stats_rejects_unpinned_content (test_infrastructure.ProvenanceTests.test_stats_rejects_unpinned_content) ... ok
+test_euler_heun_match_official_generate (test_samplers.OfficialParityTests.test_euler_heun_match_official_generate) ... ok
+test_instrumented_call_counts_and_noise_preservation (test_samplers.OfficialParityTests.test_instrumented_call_counts_and_noise_preservation) ... ok
+test_invalid_schedules_are_rejected (test_samplers.OfficialParityTests.test_invalid_schedules_are_rejected) ... ok
+test_nonuniform_grids_integrate_linear_time_velocity (test_samplers.OfficialParityTests.test_nonuniform_grids_integrate_linear_time_velocity) ... ok
+test_ab2_integrates_linear_time_velocity_on_variable_grid (test_samplers.SamplerTests.test_ab2_integrates_linear_time_velocity_on_variable_grid) ... ok
+test_ab2_second_order_convergence (test_samplers.SamplerTests.test_ab2_second_order_convergence) ... ok
+test_output_rounding_and_nonfinite_rejection (test_samplers.SamplerTests.test_output_rounding_and_nonfinite_rejection) ... ok
+test_pairing_independent_of_batch_boundaries (test_samplers.SamplerTests.test_pairing_independent_of_batch_boundaries) ... ok
+
+----------------------------------------------------------------------
+Ran 37 tests in 12.450s
+
+OK

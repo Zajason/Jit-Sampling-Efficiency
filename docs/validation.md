@@ -59,6 +59,43 @@ provenance. All 10 tests still pass. See `docs/experiment-results.md` for the
 measured tables and the NVIDIA UVM shutdown blocker that prevented starting
 the two larger final evaluations.
 
-## Project registration
+## CUDA qualification and reliability tests — 29 November 2026
+
+The RTX 5080 passed new tensor, real pretrained-model, GPU Inception-feature and
+post-exit health subprocess probes. Every worker exited cleanly. The model probe
+required exact equality with official Euler/Heun generation at three steps and
+finite full Heun-50 output. The metric probe used a zero tensor and measured no
+FID; none of these probes is a generation benchmark.
+
+`JIT_RUN_GPU_TESTS=1 python -m unittest discover -s tests -v` passed all 37
+tests. A subsequent CPU suite passed 36 tests with the one explicit GPU test
+skipped. New tests cover settings/ranges/accounting, atomic records, corrupted
+artifacts, dataset audits, FID provenance, missing final results and worker
+crashes or hangs. Report CLI structural checks passed for zero, one and two
+fixture repeats; temporary duplicated fixture data was never published as
+experimental evidence.
+
+The 32,000-image historical uniform screen passed a fresh independent audit.
+Current implementation and execution notes are in `docs/implementation-plan.md`
+and `docs/research-log/2026-11-29.md`. Final benchmark completion is tracked
+separately from these setup checks.
+
+## Final held-out execution and post-run checks
+
+Both frozen 5,000-image repeats completed on CUDA on 29 November. All 30,000
+new PNGs, timing records and pinned FID reports passed independent audits.
+Every generation/metric worker exited cleanly and passed a separate CUDA health
+probe. Untimed conditional-prediction captures then matched saved final images
+exactly and exited cleanly too.
+
+The benchmark and capture source stayed at commit `141220b`. Controller
+hardening was developed in an isolated worktree and merged afterward as
+`d8f1716`; numerical sampler, model, generation/timing and configuration code
+did not change. The final suite passed all 43 tests, including real pretrained
+GPU parity/feature/health subprocess checks, in 14.547 seconds. The saved log is
+`docs/test-results-20261129-final.txt`. These setup tests remain distinct from
+the measured corpus and FID reports in the dated result archive.
+
+## Project registration (historical)
 
 The local project folder and Git repository were created. Adding the folder to the Codex sidebar requires the user's project picker: no project-creation connector is available, and computer use explicitly prohibits operating the Codex app itself. No application database or internal configuration was modified as a workaround.

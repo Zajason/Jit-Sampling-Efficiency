@@ -1,0 +1,18 @@
+{
+  "command": [
+    "/home/zajason/dev/advanced_ai/Jit-Sampling-Efficiency/.venv/bin/python",
+    "/home/zajason/dev/advanced_ai/Jit-Sampling-Efficiency/scripts/capture_intermediates.py",
+    "--study",
+    "/home/zajason/dev/advanced_ai/Jit-Sampling-Efficiency/results/study-20261129-001",
+    "--checkpoint",
+    "/home/zajason/dev/advanced_ai/Jit-Sampling-Efficiency/checkpoints/jit-b-16.pth",
+    "--output",
+    "/home/zajason/dev/advanced_ai/Jit-Sampling-Efficiency/results/intermediates-20261129-001"
+  ],
+  "artifacts_complete": true,
+  "worker_exit": "clean",
+  "returncode": 0,
+  "gpu_health_after_stage": "healthy",
+  "pid": 27279,
+  "elapsed_seconds": 11.453653980000126
+}

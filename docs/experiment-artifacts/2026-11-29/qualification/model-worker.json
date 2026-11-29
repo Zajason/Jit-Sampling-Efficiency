@@ -1,0 +1,19 @@
+{
+  "command": [
+    "/home/zajason/dev/advanced_ai/Jit-Sampling-Efficiency/.venv/bin/python",
+    "-m",
+    "jit_pilot.preflight",
+    "--mode",
+    "model",
+    "--output",
+    "/mnt/research/jit-sampling/results/study-20261129-001/qualification/model.json",
+    "--checkpoint",
+    "/mnt/research/jit-sampling/checkpoints/jit-b-16.pth"
+  ],
+  "artifacts_complete": true,
+  "worker_exit": "clean",
+  "returncode": 0,
+  "gpu_health_after_stage": "unchecked",
+  "pid": 18902,
+  "elapsed_seconds": 7.245826508999926
+}

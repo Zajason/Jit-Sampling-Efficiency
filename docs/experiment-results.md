@@ -1,8 +1,29 @@
 # JiT sampling experiments — completed evidence and remaining work
 
-Status: pilot, uniform solver screen and schedule validation completed. Final evaluations have not run.
+Status: pilot, uniform solver screen, schedule validation and both frozen final evaluations completed. The new final study ran on CUDA on 29 November 2026 and passed image/timing/FID audits and independent post-exit CUDA checks.
 
-**40,384 pretrained images generated.** All dependencies were installed in an isolated CUDA environment; all 10 unit tests pass. Official upstream files and FID statistics match their pinned hashes.
+**70,384 pretrained benchmark images generated:** 40,384 in the historical pilot/screen/validation and 30,000 in the two new held-out repeats. Official upstream files and FID statistics match their pinned hashes. Full sample sets remain on the research disk; compact evidence is archived in Git.
+
+## Held-out evidence — 29 November 2026
+
+The finalists were frozen on 5 November, before any final generation. Each new repeat uses 5,000 balanced images per configuration, with separate seeds 20281106 and 20291106. All generation and Inception feature extraction ran on the RTX 5080. No training took place.
+
+| Repeat | Configuration | Passes/image | Amortized ms/image | Sampler speedup | FID | FID/reference |
+|---|---|---:|---:|---:|---:|---:|
+| 1 | Heun-50 | 198 | 264.492 | 1.000x | 9.149 | 1.0000 |
+| 1 | Euler-25 | 50 | 66.944 | 3.951x | 10.576 | 1.1561 |
+| 1 | AB2-25 | 50 | 67.040 | 3.945x | 9.631 | 1.0527 |
+| 2 | Heun-50 | 198 | 255.850 | 1.000x | 9.136 | 1.0000 |
+| 2 | Euler-25 | 50 | 64.941 | 3.940x | 10.654 | 1.1662 |
+| 2 | AB2-25 | 50 | 64.989 | 3.937x | 9.614 | 1.0523 |
+
+AB2-25 meets the **observed** target in both repeats: at least 2x faster sampling and FID/reference no greater than 1.10. Euler-25 misses the FID-ratio limit in both, despite similar latency. At the same 50-pass budget, AB2 has lower observed FID than Euler in each held-out repeat. This supports further investigation of velocity reuse; it is not a new-solver claim or a population-level quality guarantee.
+
+FID mean and descriptive repeat SD: Heun-50 **9.142 ± 0.009**; Euler-25 **10.615 ± 0.055**; AB2-25 **9.622 ± 0.012**. These SDs use only two repeats and are not confidence intervals. Compare methods within each equal-count repeat; raw 5,000-image scores must not be treated as improvements over the earlier 2,000-image scores. Equal counts do not remove finite-sample FID bias; see the [metric literature note](literature.md#metric-limitations).
+
+The 10% threshold remains a resource-limited research criterion. These evaluations do not replace a larger protocol or establish a population-level FID tolerance. The negative schedule-validation finding below remains part of the evidence.
+
+Measured implementation: commit `141220bd9e38c0bbe4437793105bf89d62d07169`. Its source identity stayed unchanged throughout both repeats. Further controller hardening was tested in an isolated worktree and does not change the measured samplers. Both generation and FID workers exited cleanly; all post-stage CUDA probes were healthy. The historical NVIDIA shutdown failure did not recur in these final stages.
 
 ## Main screening findings
 
@@ -65,26 +86,29 @@ Guided velocity evaluations, actual network forward calls per batch, and sample-
 | ab2_50 | 138.45 | 0.0549 |
 | ab2_25 | 68.78 | 0.2436 |
 
-## CUDA recovery and remaining evaluations
+## Historical CUDA failure and recovered execution
 
 After validation generation and FID had saved their complete outputs, CUDA event-handler threads remained in uninterruptible NVIDIA UVM kernel waits (`uvm_parent_gpu_replayable_faults`). Termination did not fully clear those processes. No final benchmarks were started in that state. Completed artifacts, hashes, metric results and sampler timings were preserved; cleanup incidents are recorded in cleanup-events.jsonl. The desktop also uses this GPU, so no disruptive GPU reset or reboot was attempted.
 
-After a user-controlled reboot and a successful CUDA smoke check, resume the frozen finalists: Heun-50, Euler-25, AB2-25. Two independent 5,000-image repeats use bases 20281106 and 20291106. The selected configuration list and decision were saved before any final generation. Untimed intermediate prediction grids remain pending too.
+On 29 November the GPU passed tensor, pretrained-model parity, metric and shutdown qualification. A new attempt imported the frozen finalists: Heun-50, Euler-25, AB2-25. Both independent 5,000-image repeats then completed successfully. The selected configuration list and decision were saved before any final generation.
 
 ```bash
 TORCH_HOME=/mnt/research/jit-sampling/torch-cache OMP_NUM_THREADS=8 \
   .venv/bin/python scripts/run_study.py \
   --checkpoint checkpoints/jit-b-16.pth \
-  --output results/study-20261105-001 --resume
+  --selection results/study-20261105-001/selection.json \
+  --output results/study-NEW
 ```
 
-Reuse only complete matching stages. Partial generation is never overwritten. Final sample sizes are resource-limited; report each final FID and variability rather than asserting a population-level tolerance from screening results.
+Reuse only complete matching stages under the same implementation/environment identity. The historical study is preserved; it must not be resumed with the changed implementation. Partial generation is never overwritten. Final sample sizes are resource-limited; report each final FID and variability rather than asserting a population-level tolerance from screening results. See the dated research log for the current attempt's status.
 
 ## Presentation assets
 
-The [GitHub result archive](experiment-artifacts/2026-11-05/README.md) contains measured FID scores, all timing repetitions, summary tables, paired seeds/labels, manifests, figures and paired image grids. The full raw image corpus and checkpoint remain outside Git.
+The [historical archive](experiment-artifacts/2026-11-05/README.md) and [new held-out archive](experiment-artifacts/2026-11-29/README.md) contain measured FID scores, all timing repetitions, summary tables, paired seeds/labels, manifests, figures and paired image grids. The new archive also includes separate untimed intermediate predictions; their final outputs matched saved benchmark images exactly. The full raw image corpus and checkpoint remain outside Git.
 
 The [six-slide PowerPoint](jit-sampling-efficiency/presentation.pptx) was subsequently created from the proposal and completed results. It focuses on methodology, literature and hypotheses, with one slide of preliminary numbers. Its [editable content outline](jit-sampling-efficiency/presentation-outline.md) is also tracked.
+
+The [updated six-slide copy](jit-sampling-efficiency/presentation-20261129.pptx) retains that focus, with held-out measurements on the last slide only. Its result table is native and editable; [the update source and build notes](jit-sampling-efficiency/presentation-build.md) explain how it reads measured data. The original deck is preserved.
 
 Local originals remain at `/mnt/research/jit-sampling/results/presentation-20261105-002/` and in each generation run.
 

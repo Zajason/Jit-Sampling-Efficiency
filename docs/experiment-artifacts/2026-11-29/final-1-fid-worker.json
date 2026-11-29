@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/home/zajason/dev/advanced_ai/Jit-Sampling-Efficiency/.venv/bin/python",
+    "-m",
+    "jit_pilot.fid",
+    "--run",
+    "/mnt/research/jit-sampling/results/study-20261129-001/final-1"
+  ],
+  "artifacts_complete": true,
+  "worker_exit": "clean",
+  "returncode": 0,
+  "gpu_health_after_stage": "healthy",
+  "pid": 23579,
+  "elapsed_seconds": 43.60268149900003
+}
