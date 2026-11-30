@@ -1,0 +1,10 @@
+{
+  "status": "running",
+  "completed": [
+    "replication-1",
+    "replication-2"
+  ],
+  "started": "2026-11-30T07:34:37.437581+00:00",
+  "stage": "replication-3",
+  "phase": "generation"
+}

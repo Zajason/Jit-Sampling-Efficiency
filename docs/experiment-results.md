@@ -7,24 +7,29 @@ Status: pilot, uniform solver screen, schedule validation and both frozen final 
 ## Extension in progress — 30 November 2026
 
 The separately [predeclared extension](extension-protocol.md) adds three fresh
-10,000-image primary repeats and paired CFG 1/5 exploratory checks. One primary
-repeat is accepted; the other four stages are pending. Its complete generation
+10,000-image primary repeats and paired CFG 1/5 exploratory checks. Two primary
+repeats are accepted; the other three stages are pending. The first generation
 was preserved across a controller-only editable-metadata mismatch and audited
 into a new attempt before FID. See [decision 002](decisions/002-editable-environment-and-generation-recovery.md).
 
-| First 10,000-image repeat | Sampler ms/image | Speedup | FID | FID/reference |
-|---|---:|---:|---:|---:|
-| Heun-50 | 259.695 | 1.000x | 6.03959 | 1.00000 |
-| Euler-25 | 65.353 | 3.974x | 7.66653 | 1.26938 |
-| AB2-25 | 65.917 | 3.940x | 6.66023 | 1.10276 |
+| 10,000-image repeat | Method | Sampler ms/image | Speedup | FID | FID/reference |
+|---|---|---:|---:|---:|---:|
+| 1 | Heun-50 | 259.695 | 1.000x | 6.03959 | 1.00000 |
+| 1 | Euler-25 | 65.353 | 3.974x | 7.66653 | 1.26938 |
+| 1 | AB2-25 | 65.917 | 3.940x | 6.66023 | 1.10276 |
+| 2 | Heun-50 | 260.481 | 1.000x | 6.09489 | 1.00000 |
+| 2 | Euler-25 | 65.075 | 4.003x | 7.66403 | 1.25745 |
+| 2 | AB2-25 | 65.831 | 3.957x | 6.65370 | 1.09169 |
 
-AB2's observed FID ratio is just above 1.10, so it **misses the combined target
-in this repeat**, despite retaining the sampling acceleration. Euler also
-misses. This result qualifies the earlier 5,000-image evidence; it does not
-justify changing the frozen threshold. Raw FID values across different sample
-counts do not measure an improvement in the unchanged model. There is no
-repeat SD yet. [Audited measurements, figure, selected grid and recovery evidence](experiment-artifacts/extension-20261130-replication-1/README.md)
-are published as an explicitly partial snapshot.
+AB2 **meets the combined target in one of two repeats** so far: the first ratio
+is just above 1.10 and the second is below it. Euler misses in both. Preserve
+both outcomes instead of hiding the miss with an average. This mixed evidence
+qualifies the earlier 5,000-image results; it does not justify changing the
+frozen threshold. Raw FID values across different sample counts do not measure
+an improvement in the unchanged model. [Audited measurements, descriptive SD,
+figure, selected grids and recovery evidence](experiment-artifacts/extension-20261130-replication-2/README.md)
+are published as an explicitly partial cumulative snapshot; the first snapshot
+remains preserved.
 
 ## Held-out evidence — 29 November 2026
 

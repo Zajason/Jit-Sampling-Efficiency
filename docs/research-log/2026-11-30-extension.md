@@ -85,3 +85,33 @@ verifies the compact payload, including the original failed-status/worker/
 qualification evidence and the explicit import record. Full original and
 copied PNG sets remain on disk. The paired grid and measured figure were
 visually inspected. Repeat 2 generation is now underway in the frozen worktree.
+
+## Second accepted primary repeat
+
+Seed 20321106, 10,000 balanced images/configuration, CFG 3:
+
+| Method | Sampler ms/image | Speedup | FID | FID/reference | Observed combined target |
+|---|---:|---:|---:|---:|---|
+| Heun-50 | 260.480625 | 1.000000 | 6.094885964 | 1.000000000 | Reference |
+| Euler-25 | 65.074580 | 4.002801 | 7.664025321 | 1.257451799 | Miss |
+| AB2-25 | 65.830944 | 3.956811 | 6.653704638 | 1.091686486 | Meet |
+
+Generation and FID exited cleanly, with healthy CUDA checks and matching actual
+source/dependencies. The generation worker's supervised wall time was
+4407.185521491 seconds; FID's was 82.767026361 seconds, both distinct from the
+sampler-only measurements above. The only raw environment-field difference
+across the published evidence commit was the editable project inventory line;
+the corrected comparison passed while both actual execution sources remained
+`d74c8e8`. This exercises the metadata fix in the long GPU run.
+
+AB2 meets the observed target in one of two 10,000-image repeats so far. Its
+paired ratios are 1.102762770 and 1.091686486, with speedups 3.939730 and
+3.956811. Euler misses in both. Do not hide the first miss with an average:
+the current evidence straddles the chosen ratio threshold. Descriptive FID
+mean/SD after two repeats: Heun 6.067236/0.039103, Euler 7.665278/0.001772,
+AB2 6.656967/0.004614. These are not confidence intervals.
+
+Second cumulative snapshot:
+`docs/experiment-artifacts/extension-20261130-replication-2/`. Its hashes and
+measured figure were checked. The earlier snapshot is unchanged. Repeat 3
+generation is underway; both guidance checks remain pending.
