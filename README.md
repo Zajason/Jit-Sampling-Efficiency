@@ -13,10 +13,14 @@ This project tests whether existing numerical sampling methods can generate JiT 
 - [Earlier full revised draft](docs/jit-sampling-efficiency/original-revised-proposal.md)
 - [Six-slide research presentation](docs/jit-sampling-efficiency/presentation.pptx)
 - [Updated six-slide presentation with held-out evidence](docs/jit-sampling-efficiency/presentation-20261129.pptx)
+- [Six-slide extension presentation](docs/jit-sampling-efficiency/presentation-extension-20261130.pptx)
+- [Extension deck previews and provenance](docs/experiment-artifacts/presentation-extension-20261130/README.md)
 - [Measured preliminary results](docs/experiment-results.md)
 - [Archived result data, figures and paired grids](docs/experiment-artifacts/2026-11-05/README.md)
 - [New held-out results, figures and intermediate predictions](docs/experiment-artifacts/2026-11-29/README.md)
 - [Implementation, testing and note-keeping plan](docs/implementation-plan.md)
+- [Predeclared larger-sample and guidance extension](docs/extension-protocol.md)
+- [Extension commit map and issue reproduction](docs/extension-integration-history.md)
 - [Claim and evidence ledger](docs/claims.md)
 
 ## What the pilot does
@@ -26,8 +30,9 @@ of each frozen finalist. AB2-25 achieved 3.945×/3.937× sampler speedups with F
 ratios 1.0527/1.0523 versus Heun-50. Euler-25 missed the observed 10% FID limit
 in both repeats. There are 70,384 saved benchmark images across all phases;
 30,000 are from the new held-out runs. Read the linked evidence and limitations
-before interpreting these finite-sample results. All 43 tests pass, including
-explicit pretrained GPU regression checks; CI runs CPU checks only.
+before interpreting these finite-sample results. The original 43-test suite passed, including
+explicit pretrained GPU regression checks; the extended suite has 64 tests.
+CI runs CPU checks only.
 
 The pretrained network, guidance calculation, and Euler/Heun step functions come directly from the author-maintained [LTH14/JiT](https://github.com/LTH14/JiT) repository. A minimal upstream snapshot is pinned by commit and file hashes in `configs/upstream.json`; upstream files are never edited. This is the authors' PyTorch/GPU reimplementation; their original paper implementation used JAX/TPU.
 
@@ -174,7 +179,7 @@ The original project setup used analytic tests only. A pretrained 64-image
 pilot was completed on the RTX 5080 on 5 November 2026; see
 `docs/validation.md` for the distinction between those results and the setup
 tests. The 16-configuration uniform screen and four-configuration schedule
-validation also completed: [measured results and remaining work](docs/experiment-results.md).
+validation also completed: [measured results and limitations](docs/experiment-results.md).
 Both final evaluations subsequently completed using supervised GPU stages and
 independent CUDA health checks. Larger study results must be read from their completed run manifests; a saved
 dataset alone does not establish clean worker shutdown or completed FID.
@@ -202,3 +207,43 @@ plan; all output directories must be new. `--resume` only reuses complete,
 audited matching stages, and rejects source or environment changes. Partial
 stages remain preserved and require a new attempt. CPU CI never runs GPU
 benchmarks. See the dated research log for actual execution status.
+
+### Larger-sample extension
+
+The original proposal study and the separately predeclared follow-up are
+complete. The extension generated 102,000 unique images on the RTX 5080:
+three fresh 10,000-image repeats per finalist at CFG 3, plus paired 2,000-image
+checks per method at CFG 1 and 5. All five stages passed dataset/FID audits,
+clean worker shutdown and subsequent CUDA-health checks. No training occurred.
+The [extension protocol](docs/extension-protocol.md) predates generation.
+
+[Complete audited extension results](docs/experiment-artifacts/extension-20261130-complete/README.md)
+retain every outcome. AB2 achieves 3.9397x–3.9637x primary sampler speedup with
+FID/reference 1.10276, 1.09169 and 1.09841: the frozen target is met in **two
+of three** primary repeats, with a narrow miss in the first. Euler misses in
+all three. AB2 also meets the observed target in both single-repeat guidance
+checks (ratios 1.07220 and 1.03490); Euler passes at CFG 5 and misses at CFG 1.
+Guidance checks are exploratory and have no repeat SD. The quality margin and
+finite-sample bias prevent a population-level guarantee. Earlier results and
+partial snapshots remain preserved; cumulative snapshots are not new repeats.
+
+```bash
+python scripts/run_extension.py --dry-run --output results/extension-NEW
+python scripts/run_extension.py --checkpoint checkpoints/jit-b-16.pth \
+  --output results/extension-NEW
+python scripts/export_extension.py --study results/extension-NEW \
+  --output docs/experiment-artifacts/extension-NEW
+```
+
+Run long GPU work from a clean frozen checkout with the qualified environment.
+Use `--allow-partial` on the exporter only for an explicitly pending snapshot.
+`--resume` reuses complete audited stages under identical source and environment;
+partial stages require a new attempt. New execution code passes all 64 tests,
+including the opt-in pretrained GPU checks. Follow the extension research log
+for commands and measured completion records.
+
+Decision 002 documents the explicit `--import-generation STAGE=RUN` recovery
+path for fully completed, audited generation after a controller-only stop.
+It copies verified data into a new attempt, retains original failure/source
+records, requires unchanged generation code and dependencies, and computes FID
+afresh. This does not accept partial generation or overwrite a stopped attempt.

@@ -48,3 +48,24 @@ Accept a stage only with complete artifacts, validated settings/counts, finite m
 Literature framing remains that of the proposal: JiT supplies the model; DPM-Solver++ motivates efficient integration; Align Your Steps motivates schedule allocation. This implementation does not implement or benchmark those papers' methods. Its differentiating contribution is a controlled JiT comparison with actual compute accounting, paired inputs, held-out schedule selection and measured GPU latency. AB2 is an existing method, not a claimed new solver.
 
 Commits separate infrastructure from measured evidence. Finish and commit executable code before a long run; source hashes and commit IDs identify the implementation. Never overwrite a completed run or put downloaded weights, caches or the entire sample corpus in Git.
+
+## Separately predeclared extension
+
+The follow-up is governed by `docs/extension-protocol.md` and
+`configs/extension.json`, retaining the original study above as historical
+evidence. `extension.py` validates the frozen cohorts and separates primary
+repeat statistics from exploratory guidance. `run_extension.py` supervises the
+new stages; `export_extension.py` audits and publishes complete or explicitly
+pending snapshots. `environment.py` compares raw recorded dependencies while
+checking actual imported execution source independently of live editable
+checkout metadata. `recovery.py` copies only fully completed audited generation
+under decision 002's exact source/dependency rules, preserving original records.
+
+The suite now contains 64 tests, including opt-in real pretrained GPU checks.
+Run the full suite before execution; data and presentation-only changes receive
+their relevant checksum, numerical and rendering checks. Keep GPU execution in
+a frozen worktree while publishing separate evidence batches. The
+[extension commit map](extension-integration-history.md) links the implementation,
+actual comparison bug, regression fix, recovery and measured results. Do not
+pool cumulative snapshots, different image counts or guidance conditions as
+independent primary repeats.

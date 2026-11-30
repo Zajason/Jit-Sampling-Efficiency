@@ -1,0 +1,175 @@
+{
+  "primary": [
+    {
+      "configuration": "heun_50",
+      "repeats": 1,
+      "samples_per_repeat": 10000,
+      "seeds": [
+        20301106
+      ],
+      "fid_mean": 6.039585625658503,
+      "fid_sd": null,
+      "fid_per_repeat": [
+        6.039585625658503
+      ],
+      "fid_ratio_per_repeat": [
+        1.0
+      ],
+      "amortized_ms_per_image_per_repeat": [
+        259.6951360001185
+      ],
+      "speedup_per_repeat": [
+        1.0
+      ],
+      "observed_target_met_per_repeat": [
+        false
+      ]
+    },
+    {
+      "configuration": "euler_25",
+      "repeats": 1,
+      "samples_per_repeat": 10000,
+      "seeds": [
+        20301106
+      ],
+      "fid_mean": 7.666530621492939,
+      "fid_sd": null,
+      "fid_per_repeat": [
+        7.666530621492939
+      ],
+      "fid_ratio_per_repeat": [
+        1.269380235114565
+      ],
+      "amortized_ms_per_image_per_repeat": [
+        65.35297649998029
+      ],
+      "speedup_per_repeat": [
+        3.9737308062808254
+      ],
+      "observed_target_met_per_repeat": [
+        false
+      ]
+    },
+    {
+      "configuration": "ab2_25",
+      "repeats": 1,
+      "samples_per_repeat": 10000,
+      "seeds": [
+        20301106
+      ],
+      "fid_mean": 6.660230172086983,
+      "fid_sd": null,
+      "fid_per_repeat": [
+        6.660230172086983
+      ],
+      "fid_ratio_per_repeat": [
+        1.1027627696495834
+      ],
+      "amortized_ms_per_image_per_repeat": [
+        65.91698325019024
+      ],
+      "speedup_per_repeat": [
+        3.939730297037964
+      ],
+      "observed_target_met_per_repeat": [
+        false
+      ]
+    }
+  ],
+  "measurements": [
+    {
+      "configuration": "heun_50",
+      "steps": "50",
+      "schedule_power": "1.0",
+      "actual_forward_calls_per_batch": "198",
+      "network_passes_per_image": "198",
+      "guided_velocity_evaluations": "99",
+      "batch_size": "4",
+      "median_batch_ms": "1038.780544000474",
+      "batch_ms_p25": "1031.9467909994273",
+      "batch_ms_p75": "1042.3607969996738",
+      "amortized_ms_per_image": "259.6951360001185",
+      "speedup_vs_heun_50": "1.0",
+      "peak_allocated_gib": "0.5762057304382324",
+      "paired_pixel_rmse_0_1": "0.0",
+      "paired_lpips_alex": "",
+      "run": "replication-1",
+      "seed": 20301106,
+      "samples": 10000,
+      "fid": 6.039585625658503,
+      "stage": "replication-1",
+      "block": "replication-1",
+      "kind": "primary",
+      "cfg": 3.0,
+      "fid_ratio": 1.0,
+      "measured_speedup": 1.0,
+      "observed_target_met": false
+    },
+    {
+      "configuration": "euler_25",
+      "steps": "25",
+      "schedule_power": "1.0",
+      "actual_forward_calls_per_batch": "50",
+      "network_passes_per_image": "50",
+      "guided_velocity_evaluations": "25",
+      "batch_size": "4",
+      "median_batch_ms": "261.41190599992115",
+      "batch_ms_p25": "259.9515034999058",
+      "batch_ms_p75": "268.4293444990544",
+      "amortized_ms_per_image": "65.35297649998029",
+      "speedup_vs_heun_50": "3.9737308062808254",
+      "peak_allocated_gib": "0.5698885917663574",
+      "paired_pixel_rmse_0_1": "0.10979725351924112",
+      "paired_lpips_alex": "",
+      "run": "replication-1",
+      "seed": 20301106,
+      "samples": 10000,
+      "fid": 7.666530621492939,
+      "stage": "replication-1",
+      "block": "replication-1",
+      "kind": "primary",
+      "cfg": 3.0,
+      "fid_ratio": 1.269380235114565,
+      "measured_speedup": 3.9737308062808254,
+      "observed_target_met": false
+    },
+    {
+      "configuration": "ab2_25",
+      "steps": "25",
+      "schedule_power": "1.0",
+      "actual_forward_calls_per_batch": "50",
+      "network_passes_per_image": "50",
+      "guided_velocity_evaluations": "25",
+      "batch_size": "4",
+      "median_batch_ms": "263.66793300076097",
+      "batch_ms_p25": "260.3848635008035",
+      "batch_ms_p75": "271.2959664995651",
+      "amortized_ms_per_image": "65.91698325019024",
+      "speedup_vs_heun_50": "3.939730297037964",
+      "peak_allocated_gib": "0.5735516548156738",
+      "paired_pixel_rmse_0_1": "0.08960563243401773",
+      "paired_lpips_alex": "",
+      "run": "replication-1",
+      "seed": 20301106,
+      "samples": 10000,
+      "fid": 6.660230172086983,
+      "stage": "replication-1",
+      "block": "replication-1",
+      "kind": "primary",
+      "cfg": 3.0,
+      "fid_ratio": 1.1027627696495834,
+      "measured_speedup": 3.939730297037964,
+      "observed_target_met": false
+    }
+  ],
+  "completed": [
+    "replication-1"
+  ],
+  "pending": [
+    "replication-2",
+    "replication-3",
+    "guidance-paired-cfg1",
+    "guidance-paired-cfg5"
+  ],
+  "uncertainty": "Primary repeat SD is descriptive, not a confidence interval; exploratory conditions have one repeat each."
+}

@@ -1,0 +1,21 @@
+{
+  "command": [
+    "/mnt/research/jit-sampling/extension-frozen-20261130/.venv/bin/python",
+    "-m",
+    "jit_pilot.run",
+    "--config",
+    "/mnt/research/jit-sampling/results/extension-20261130-002/replication-3.json",
+    "--checkpoint",
+    "/mnt/research/jit-sampling/checkpoints/jit-b-16.pth",
+    "--output",
+    "/mnt/research/jit-sampling/results/extension-20261130-002/replication-3"
+  ],
+  "artifacts_complete": true,
+  "worker_exit": "clean",
+  "returncode": 0,
+  "gpu_health_after_stage": "healthy",
+  "pid": 105315,
+  "elapsed_seconds": 4502.171950029995,
+  "environment_match": true,
+  "environment_comparison": "All dependencies/runtime fields exact; this project editable HEAD is checked through actual execution source"
+}

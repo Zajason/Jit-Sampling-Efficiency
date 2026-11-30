@@ -1,0 +1,15 @@
+{
+  "batch_size": 4,
+  "warmup": 2,
+  "repeats": 7,
+  "precision": "bf16",
+  "description": "Predeclared extension; no candidate selection",
+  "samples": 10000,
+  "seed": 20321106,
+  "cfg": 3.0,
+  "configurations": [
+    "heun_50",
+    "euler_25",
+    "ab2_25"
+  ]
+}

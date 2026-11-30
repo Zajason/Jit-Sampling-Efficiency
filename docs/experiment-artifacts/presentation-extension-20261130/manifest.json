@@ -1,0 +1,13 @@
+{
+  "slide_count": 6,
+  "measured_result_slide": 6,
+  "pptx_sha256": "59214993344128570a5e7486d16a742b684003f792dabb38cf64df6c8eb47480",
+  "reference_sha256": "aa7224191d80e3965555d611f22ca8e6b394bcacef319fe647199e6e579388bc",
+  "builder_sha256": "c9a0b831673a1c1a327cabad1f19e08937165407f57c0cbb827b8183514fdb7f",
+  "runtime_bundle": "26.1123.11515",
+  "measurement_source": "../extension-20261130-complete/extension-summary.json",
+  "measurement_sha256": "1ebd13d5a46c932e7403a76cf4e41b218cc9fec55412ce97a72814bee1f71c10",
+  "render_source": "Fresh import of exact validated final PPTX; no edits before rendering",
+  "numerical_check": "Native 4x6 table, both guidance ratios and primary target counts match audited JSON",
+  "qa": "Package, geometry, reference fonts, native table and import checks passed; all six final slides visually inspected"
+}

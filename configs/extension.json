@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "description": "Larger-sample replication and exploratory paired guidance stress checks; no further candidate selection",
+  "selection": "docs/experiment-artifacts/2026-11-29/selection.json",
+  "selection_sha256": "63124edd9f0c29196eda2a2341a2cfd2086748b40cb9e5c7523943847eb29e82",
+  "checkpoint_sha256": "4ebcf24698748548d13bef1b4c3b26c72c6ec2bc633002b3f558697920cb2695",
+  "batch_size": 4,
+  "warmup": 2,
+  "repeats": 7,
+  "precision": "bf16",
+  "primary_cfg": 3.0,
+  "target_speedup": 2.0,
+  "target_fid_ratio": 1.10,
+  "historical_seed_ranges": [[20261105, 20263105], [20271106, 20273105], [20281106, 20286105], [20291106, 20296105]],
+  "blocks": [
+    {"name": "replication-1", "kind": "primary", "seed": 20301106, "samples": 10000, "cfg_values": [3.0]},
+    {"name": "replication-2", "kind": "primary", "seed": 20321106, "samples": 10000, "cfg_values": [3.0]},
+    {"name": "replication-3", "kind": "primary", "seed": 20341106, "samples": 10000, "cfg_values": [3.0]},
+    {"name": "guidance-paired", "kind": "exploratory", "seed": 20361106, "samples": 2000, "cfg_values": [1.0, 5.0]}
+  ]
+}

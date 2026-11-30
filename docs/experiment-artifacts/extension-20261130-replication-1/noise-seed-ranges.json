@@ -1,0 +1,35 @@
+[
+  {
+    "block": "replication-1",
+    "first": 20301106,
+    "last": 20311105,
+    "paired_guidance": [
+      3.0
+    ]
+  },
+  {
+    "block": "replication-2",
+    "first": 20321106,
+    "last": 20331105,
+    "paired_guidance": [
+      3.0
+    ]
+  },
+  {
+    "block": "replication-3",
+    "first": 20341106,
+    "last": 20351105,
+    "paired_guidance": [
+      3.0
+    ]
+  },
+  {
+    "block": "guidance-paired",
+    "first": 20361106,
+    "last": 20363105,
+    "paired_guidance": [
+      1.0,
+      5.0
+    ]
+  }
+]

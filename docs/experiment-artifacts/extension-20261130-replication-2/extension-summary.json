@@ -1,0 +1,277 @@
+{
+  "primary": [
+    {
+      "configuration": "heun_50",
+      "repeats": 2,
+      "samples_per_repeat": 10000,
+      "seeds": [
+        20301106,
+        20321106
+      ],
+      "fid_mean": 6.067235794617176,
+      "fid_sd": 0.03910324394326198,
+      "fid_per_repeat": [
+        6.039585625658503,
+        6.094885963575848
+      ],
+      "fid_ratio_per_repeat": [
+        1.0,
+        1.0
+      ],
+      "amortized_ms_per_image_per_repeat": [
+        259.6951360001185,
+        260.4806250001275
+      ],
+      "speedup_per_repeat": [
+        1.0,
+        1.0
+      ],
+      "observed_target_met_per_repeat": [
+        false,
+        false
+      ]
+    },
+    {
+      "configuration": "euler_25",
+      "repeats": 2,
+      "samples_per_repeat": 10000,
+      "seeds": [
+        20301106,
+        20321106
+      ],
+      "fid_mean": 7.665277971323803,
+      "fid_sd": 0.0017715148581003044,
+      "fid_per_repeat": [
+        7.666530621492939,
+        7.664025321154668
+      ],
+      "fid_ratio_per_repeat": [
+        1.269380235114565,
+        1.2574517992553567
+      ],
+      "amortized_ms_per_image_per_repeat": [
+        65.35297649998029,
+        65.07458025043888
+      ],
+      "speedup_per_repeat": [
+        3.9737308062808254,
+        4.002801462532226
+      ],
+      "observed_target_met_per_repeat": [
+        false,
+        false
+      ]
+    },
+    {
+      "configuration": "ab2_25",
+      "repeats": 2,
+      "samples_per_repeat": 10000,
+      "seeds": [
+        20301106,
+        20321106
+      ],
+      "fid_mean": 6.656967405017014,
+      "fid_sd": 0.0046142494412153914,
+      "fid_per_repeat": [
+        6.660230172086983,
+        6.653704637947044
+      ],
+      "fid_ratio_per_repeat": [
+        1.1027627696495834,
+        1.0916864856390749
+      ],
+      "amortized_ms_per_image_per_repeat": [
+        65.91698325019024,
+        65.83094424968294
+      ],
+      "speedup_per_repeat": [
+        3.939730297037964,
+        3.9568113137216927
+      ],
+      "observed_target_met_per_repeat": [
+        false,
+        true
+      ]
+    }
+  ],
+  "measurements": [
+    {
+      "configuration": "heun_50",
+      "steps": "50",
+      "schedule_power": "1.0",
+      "actual_forward_calls_per_batch": "198",
+      "network_passes_per_image": "198",
+      "guided_velocity_evaluations": "99",
+      "batch_size": "4",
+      "median_batch_ms": "1038.780544000474",
+      "batch_ms_p25": "1031.9467909994273",
+      "batch_ms_p75": "1042.3607969996738",
+      "amortized_ms_per_image": "259.6951360001185",
+      "speedup_vs_heun_50": "1.0",
+      "peak_allocated_gib": "0.5762057304382324",
+      "paired_pixel_rmse_0_1": "0.0",
+      "paired_lpips_alex": "",
+      "run": "replication-1",
+      "seed": 20301106,
+      "samples": 10000,
+      "fid": 6.039585625658503,
+      "stage": "replication-1",
+      "block": "replication-1",
+      "kind": "primary",
+      "cfg": 3.0,
+      "fid_ratio": 1.0,
+      "measured_speedup": 1.0,
+      "observed_target_met": false
+    },
+    {
+      "configuration": "euler_25",
+      "steps": "25",
+      "schedule_power": "1.0",
+      "actual_forward_calls_per_batch": "50",
+      "network_passes_per_image": "50",
+      "guided_velocity_evaluations": "25",
+      "batch_size": "4",
+      "median_batch_ms": "261.41190599992115",
+      "batch_ms_p25": "259.9515034999058",
+      "batch_ms_p75": "268.4293444990544",
+      "amortized_ms_per_image": "65.35297649998029",
+      "speedup_vs_heun_50": "3.9737308062808254",
+      "peak_allocated_gib": "0.5698885917663574",
+      "paired_pixel_rmse_0_1": "0.10979725351924112",
+      "paired_lpips_alex": "",
+      "run": "replication-1",
+      "seed": 20301106,
+      "samples": 10000,
+      "fid": 7.666530621492939,
+      "stage": "replication-1",
+      "block": "replication-1",
+      "kind": "primary",
+      "cfg": 3.0,
+      "fid_ratio": 1.269380235114565,
+      "measured_speedup": 3.9737308062808254,
+      "observed_target_met": false
+    },
+    {
+      "configuration": "ab2_25",
+      "steps": "25",
+      "schedule_power": "1.0",
+      "actual_forward_calls_per_batch": "50",
+      "network_passes_per_image": "50",
+      "guided_velocity_evaluations": "25",
+      "batch_size": "4",
+      "median_batch_ms": "263.66793300076097",
+      "batch_ms_p25": "260.3848635008035",
+      "batch_ms_p75": "271.2959664995651",
+      "amortized_ms_per_image": "65.91698325019024",
+      "speedup_vs_heun_50": "3.939730297037964",
+      "peak_allocated_gib": "0.5735516548156738",
+      "paired_pixel_rmse_0_1": "0.08960563243401773",
+      "paired_lpips_alex": "",
+      "run": "replication-1",
+      "seed": 20301106,
+      "samples": 10000,
+      "fid": 6.660230172086983,
+      "stage": "replication-1",
+      "block": "replication-1",
+      "kind": "primary",
+      "cfg": 3.0,
+      "fid_ratio": 1.1027627696495834,
+      "measured_speedup": 3.939730297037964,
+      "observed_target_met": false
+    },
+    {
+      "configuration": "heun_50",
+      "steps": "50",
+      "schedule_power": "1.0",
+      "actual_forward_calls_per_batch": "198",
+      "network_passes_per_image": "198",
+      "guided_velocity_evaluations": "99",
+      "batch_size": "4",
+      "median_batch_ms": "1041.92250000051",
+      "batch_ms_p25": "1040.4365710019192",
+      "batch_ms_p75": "1052.9609424993396",
+      "amortized_ms_per_image": "260.4806250001275",
+      "speedup_vs_heun_50": "1.0",
+      "peak_allocated_gib": "0.5762057304382324",
+      "paired_pixel_rmse_0_1": "0.0",
+      "paired_lpips_alex": "",
+      "run": "replication-2",
+      "seed": 20321106,
+      "samples": 10000,
+      "fid": 6.094885963575848,
+      "stage": "replication-2",
+      "block": "replication-2",
+      "kind": "primary",
+      "cfg": 3.0,
+      "fid_ratio": 1.0,
+      "measured_speedup": 1.0,
+      "observed_target_met": false
+    },
+    {
+      "configuration": "euler_25",
+      "steps": "25",
+      "schedule_power": "1.0",
+      "actual_forward_calls_per_batch": "50",
+      "network_passes_per_image": "50",
+      "guided_velocity_evaluations": "25",
+      "batch_size": "4",
+      "median_batch_ms": "260.29832100175554",
+      "batch_ms_p25": "258.2693405020109",
+      "batch_ms_p75": "264.2292794989771",
+      "amortized_ms_per_image": "65.07458025043888",
+      "speedup_vs_heun_50": "4.002801462532226",
+      "peak_allocated_gib": "0.5698885917663574",
+      "paired_pixel_rmse_0_1": "0.11053004119844623",
+      "paired_lpips_alex": "",
+      "run": "replication-2",
+      "seed": 20321106,
+      "samples": 10000,
+      "fid": 7.664025321154668,
+      "stage": "replication-2",
+      "block": "replication-2",
+      "kind": "primary",
+      "cfg": 3.0,
+      "fid_ratio": 1.2574517992553567,
+      "measured_speedup": 4.002801462532226,
+      "observed_target_met": false
+    },
+    {
+      "configuration": "ab2_25",
+      "steps": "25",
+      "schedule_power": "1.0",
+      "actual_forward_calls_per_batch": "50",
+      "network_passes_per_image": "50",
+      "guided_velocity_evaluations": "25",
+      "batch_size": "4",
+      "median_batch_ms": "263.3237769987318",
+      "batch_ms_p25": "260.37040799928945",
+      "batch_ms_p75": "265.37503999861656",
+      "amortized_ms_per_image": "65.83094424968294",
+      "speedup_vs_heun_50": "3.9568113137216927",
+      "peak_allocated_gib": "0.5735516548156738",
+      "paired_pixel_rmse_0_1": "0.0902735932070865",
+      "paired_lpips_alex": "",
+      "run": "replication-2",
+      "seed": 20321106,
+      "samples": 10000,
+      "fid": 6.653704637947044,
+      "stage": "replication-2",
+      "block": "replication-2",
+      "kind": "primary",
+      "cfg": 3.0,
+      "fid_ratio": 1.0916864856390749,
+      "measured_speedup": 3.9568113137216927,
+      "observed_target_met": true
+    }
+  ],
+  "completed": [
+    "replication-1",
+    "replication-2"
+  ],
+  "pending": [
+    "replication-3",
+    "guidance-paired-cfg1",
+    "guidance-paired-cfg5"
+  ],
+  "uncertainty": "Primary repeat SD is descriptive, not a confidence interval; exploratory conditions have one repeat each."
+}

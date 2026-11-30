@@ -8,6 +8,7 @@ import sys
 from jit_pilot.accounting import expected_network_passes
 from jit_pilot.audit import audit_run,verify_fid_report
 from jit_pilot.config import resolve_settings,validate_noise_ranges
+from jit_pilot.environment import environments_match
 from jit_pilot.lifecycle import execute_worker,verify_stage_worker
 from jit_pilot.provenance import ROOT,write_json,sha256,source_identity,digest
 from jit_pilot.samplers import CONFIGS,Configuration
@@ -57,12 +58,13 @@ def main():
         env=qualification['environment']
         if a.resume:
             old=json.loads((out/'qualification/qualification.json').read_text())
-            if old['environment']!=env:raise ValueError('Environment changed; use a new attempt')
+            if not environments_match(old['environment'],env,old['probes'][0]['source'],identity['source']):
+                raise ValueError('Environment changed; use a new attempt')
         def record_health(name,phase):
             health=qualify(out/f'{name}-after-{phase}',checkpoint,False)
             path=out/f'{name}-{phase}-worker.json'
             worker=json.loads(path.read_text());worker['gpu_health_after_stage']=health['status']
-            worker['environment_match']=health['environment']==env;write_json(path,worker)
+            worker['environment_match']=environments_match(env,health['environment'],identity['source'],health['probes'][0]['source']);write_json(path,worker)
             if not worker['environment_match']:raise ValueError('Environment changed during the study; next GPU stage blocked')
         def stage(name,settings):
             state['stage']=name;save();directory=out/name

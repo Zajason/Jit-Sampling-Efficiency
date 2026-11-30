@@ -1,0 +1,9 @@
+{
+  "status": "verified",
+  "configurations": 3,
+  "images": 30000,
+  "checkpoint_sha256": "4ebcf24698748548d13bef1b4c3b26c72c6ec2bc633002b3f558697920cb2695",
+  "fid_verified": true,
+  "artifacts_verified": true,
+  "worker_exit": "not_inferred_from_artifacts"
+}
