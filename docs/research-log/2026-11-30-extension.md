@@ -1,0 +1,57 @@
+# Extension continuation — 30 November 2026
+
+The user instructed continuation of the full extension and batch commits.
+
+## Completed generation and controller stop
+
+The first attempt, `results/extension-20261129-001`, generated all 30,000 images
+for primary repeat 1 at seed 20301106. Its manifest is complete, all PNGs and
+receipts pass the full independent audit, and its execution source is
+`35f92e48db7f3d2c1058c5acae755b5b859c4f4d` with an empty Git diff. The generation
+worker exited cleanly (return code 0, supervised wall time 4266.736008514 s).
+That wall time includes generation and untimed work and is not sampler latency.
+The subsequent health worker also exited cleanly and CUDA was healthy.
+
+The controller stopped before FID because raw `pip freeze` changed the editable
+project line from checkout revision `35f92e4` to `5ead3d1` while presentation
+commits were published from the other checkout. Actual imported code remained
+frozen at `35f92e4`. All other environment fields and all real dependency lines
+matched exactly. This was a comparison bug, not a failed CUDA generation.
+The old failed status, false environment-match flag and complete data remain
+unchanged as evidence. No FID outcome informed the recovery design.
+
+## Separate corrective batches
+
+- `8fa8b66`: retain raw inventories, normalize only this project's live editable
+  HEAD for dependency comparison, and separately require exact imported-source
+  identity. All 57 CPU-suite tests ran successfully, one GPU check skipped.
+- `9ecd9d5`: explicitly audit/copy complete generation into a new attempt, with
+  pinned original evidence and exact generation-code fingerprints. All 64
+  tests passed including real pretrained CUDA checks, 18.004 seconds.
+- The actual 30,000-image dataset passed image/count/label/timing/receipt audit.
+  Actual recovery metadata validation against a fresh healthy CUDA environment
+  also passed. No generation module, official file or scientific setting changed.
+
+See `docs/decisions/002-editable-environment-and-generation-recovery.md` for the
+acceptance rules. Raw test output is retained in
+`docs/test-results-extension-recovery-20261130.txt`.
+
+## New attempt
+
+Run from a new clean frozen worktree. Use a new output directory
+`results/extension-20261130-002` and explicitly import only repeat 1's complete
+generation. Its original manifest and execution revision remain intact. Compute
+FID afresh, then generate repeats 2/3 and both paired guidance conditions.
+There are still 102,000 unique planned extension images; the imported files
+are copies of the same 30,000 generated outputs, not additional independent
+images or a new repeat. Qualify before execution and after every GPU stage.
+
+```bash
+TORCH_HOME=/mnt/research/jit-sampling/torch-cache \
+MPLCONFIGDIR=/mnt/research/jit-sampling/matplotlib OMP_NUM_THREADS=8 \
+PYTHONPATH=/mnt/research/jit-sampling/extension-frozen-20261130/src \
+.venv/bin/python -u scripts/run_extension.py \
+  --checkpoint checkpoints/jit-b-16.pth \
+  --output results/extension-20261130-002 \
+  --import-generation replication-1=/mnt/research/jit-sampling/results/extension-20261129-001/replication-1
+```

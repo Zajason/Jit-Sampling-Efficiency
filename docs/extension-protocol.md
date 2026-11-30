@@ -80,3 +80,9 @@ Keep raw images/checkpoints local and publish compact receipts, measured
 tables/figures and selected grids. Preserve the original deck; any later
 presentation update must be a separate artifact and commit. Push the batches
 and merge with their individual history retained.
+
+Operational amendment, 30 November: decision 002 documents a false editable
+package metadata mismatch and the explicit import of the first repeat's fully
+completed generation into a new attempt. Its execution source, raw timings,
+images and original records remain preserved. No scientific condition, count,
+seed, selection rule or target changed; no FID result preceded the amendment.

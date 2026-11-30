@@ -224,6 +224,12 @@ python scripts/export_extension.py --study results/extension-NEW \
 Run long GPU work from a clean frozen checkout with the qualified environment.
 Use `--allow-partial` on the exporter only for an explicitly pending snapshot.
 `--resume` reuses complete audited stages under identical source and environment;
-partial stages require a new attempt. New execution code passes all 53 tests,
+partial stages require a new attempt. New execution code passes all 64 tests,
 including the opt-in pretrained GPU checks. Follow the extension research log
 for measured progress; planned image counts are not completed results.
+
+Decision 002 documents the explicit `--import-generation STAGE=RUN` recovery
+path for fully completed, audited generation after a controller-only stop.
+It copies verified data into a new attempt, retains original failure/source
+records, requires unchanged generation code and dependencies, and computes FID
+afresh. This does not accept partial generation or overwrite a stopped attempt.
