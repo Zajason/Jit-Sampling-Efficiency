@@ -18,6 +18,7 @@ This project tests whether existing numerical sampling methods can generate JiT 
 - [New held-out results, figures and intermediate predictions](docs/experiment-artifacts/2026-11-29/README.md)
 - [Implementation, testing and note-keeping plan](docs/implementation-plan.md)
 - [Predeclared larger-sample and guidance extension](docs/extension-protocol.md)
+- [Extension commit map and issue reproduction](docs/extension-integration-history.md)
 - [Claim and evidence ledger](docs/claims.md)
 
 ## What the pilot does
