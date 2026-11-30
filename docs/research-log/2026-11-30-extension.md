@@ -115,3 +115,29 @@ Second cumulative snapshot:
 `docs/experiment-artifacts/extension-20261130-replication-2/`. Its hashes and
 measured figure were checked. The earlier snapshot is unchanged. Repeat 3
 generation is underway; both guidance checks remain pending.
+
+## Third accepted primary repeat
+
+Seed 20341106, 10,000 balanced images/configuration, CFG 3:
+
+| Method | Sampler ms/image | Speedup | FID | FID/reference | Observed combined target |
+|---|---:|---:|---:|---:|---|
+| Heun-50 | 258.235503 | 1.000000 | 6.036074479 | 1.000000000 | Reference |
+| Euler-25 | 65.078762 | 3.968046 | 7.680392744 | 1.272415172 | Miss |
+| AB2-25 | 65.149807 | 3.963719 | 6.630061585 | 1.098406192 | Meet |
+
+Both workers exited cleanly with healthy CUDA checks. Generation supervised
+wall time was 4502.171950030 seconds; FID was 95.206929523 seconds, distinct
+from sampler-only timing. Source remained the clean frozen `d74c8e8`; dependency
+and source-aware environment checks passed.
+
+All 90,000 primary images are accepted. AB2 meets the target in two of three
+repeats, Euler in none. The first AB2 miss remains visible. Descriptive means,
+sample SD and ranges are in experiment-results.md; they are not confidence
+intervals. No method, threshold or settings were changed on these outcomes.
+
+Snapshot `docs/experiment-artifacts/extension-20261130-primary-complete/` has
+93 verified payload files. Its measured figure and third paired grid were
+visually inspected. It is explicitly partial because both guidance stages
+remain pending. CFG 1 generation has started; publishing used the frozen
+exporter after that stage completed its sampler timing rounds.

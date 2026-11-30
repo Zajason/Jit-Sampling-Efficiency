@@ -214,12 +214,12 @@ These are new evaluations; they do not replace the original results. The
 [extension protocol](docs/extension-protocol.md) records the questions, controls,
 noise blocks and limitations before execution.
 
-The [first two audited 10,000-image repeats](docs/experiment-artifacts/extension-20261130-replication-2/README.md)
-are available. AB2 achieves 3.9397x/3.9568x sampler speedup with observed
-FID/reference 1.10276/1.09169, meeting the frozen target in one of two repeats.
-The third primary repeat and both guidance checks remain pending. Preserve
-both outcomes alongside the earlier 5,000-image evidence; do not compare raw
-FIDs across sample counts as model improvement.
+All [three audited 10,000-image primary repeats](docs/experiment-artifacts/extension-20261130-primary-complete/README.md)
+are complete. AB2 achieves 3.9397x–3.9637x sampler speedup with observed
+FID/reference 1.10276, 1.09169 and 1.09841, meeting the frozen target in two of
+three repeats. Euler misses in all three. Both paired guidance checks remain
+pending. Preserve the target miss alongside the earlier 5,000-image evidence;
+do not compare raw FIDs across counts as model improvement.
 
 ```bash
 python scripts/run_extension.py --dry-run --output results/extension-NEW

@@ -4,13 +4,13 @@ Status: pilot, uniform solver screen, schedule validation and both frozen final 
 
 **The original study generated 70,384 pretrained benchmark images:** 40,384 in the historical pilot/screen/validation and 30,000 in the two new held-out repeats. Official upstream files and FID statistics match their pinned hashes. Full sample sets remain on the research disk; compact evidence is archived in Git.
 
-## Extension in progress — 30 November 2026
+## Extension — primary repeats complete, guidance pending (30 November 2026)
 
-The separately [predeclared extension](extension-protocol.md) adds three fresh
-10,000-image primary repeats and paired CFG 1/5 exploratory checks. Two primary
-repeats are accepted; the other three stages are pending. The first generation
+The separately [predeclared extension](extension-protocol.md) has completed all
+90,000 primary images: three independent 10,000-image repeats per method at CFG 3.
+The paired CFG 1/5 exploratory checks remain pending. The first generation
 was preserved across a controller-only editable-metadata mismatch and audited
-into a new attempt before FID. See [decision 002](decisions/002-editable-environment-and-generation-recovery.md).
+into a new attempt before FID; see [decision 002](decisions/002-editable-environment-and-generation-recovery.md).
 
 | 10,000-image repeat | Method | Sampler ms/image | Speedup | FID | FID/reference |
 |---|---|---:|---:|---:|---:|
@@ -20,16 +20,31 @@ into a new attempt before FID. See [decision 002](decisions/002-editable-environ
 | 2 | Heun-50 | 260.481 | 1.000x | 6.09489 | 1.00000 |
 | 2 | Euler-25 | 65.075 | 4.003x | 7.66403 | 1.25745 |
 | 2 | AB2-25 | 65.831 | 3.957x | 6.65370 | 1.09169 |
+| 3 | Heun-50 | 258.236 | 1.000x | 6.03607 | 1.00000 |
+| 3 | Euler-25 | 65.079 | 3.968x | 7.68039 | 1.27242 |
+| 3 | AB2-25 | 65.150 | 3.964x | 6.63006 | 1.09841 |
 
-AB2 **meets the combined target in one of two repeats** so far: the first ratio
-is just above 1.10 and the second is below it. Euler misses in both. Preserve
-both outcomes instead of hiding the miss with an average. This mixed evidence
-qualifies the earlier 5,000-image results; it does not justify changing the
-frozen threshold. Raw FID values across different sample counts do not measure
-an improvement in the unchanged model. [Audited measurements, descriptive SD,
-figure, selected grids and recovery evidence](experiment-artifacts/extension-20261130-replication-2/README.md)
-are published as an explicitly partial cumulative snapshot; the first snapshot
-remains preserved.
+AB2 **meets the combined target in two of three repeats**. Its first ratio
+is 1.102762770, just above 1.10; the other two are 1.091686486 and 1.098406192.
+Euler misses in all three. AB2 has lower observed FID than equal-cost Euler in
+every repeat, with roughly 3.95x sampler acceleration versus Heun. The quality
+margin straddles the frozen threshold; do not hide the first miss with an average
+or tune on these outcomes. This qualifies the earlier 5,000-image evidence.
+
+Across-repeat summaries below are mean ± sample SD [minimum, maximum]. These
+are descriptive statistics across three repeats, not confidence intervals.
+
+| Method | FID | Sampler ms/image | Speedup | Paired FID/reference |
+|---|---|---|---|---|
+| Heun-50 | 6.056849 ± 0.032988 [6.036074, 6.094886] | 259.470 ± 1.139 [258.236, 260.481] | 1.00000 ± 0.00000 [1.00000, 1.00000] | 1.000000 ± 0.000000 [1.000000, 1.000000] |
+| Euler-25 | 7.670316 ± 0.008816 [7.664025, 7.680393] | 65.169 ± 0.160 [65.075, 65.353] | 3.98153 ± 0.01864 [3.96805, 4.00280] | 1.266416 ± 0.007910 [1.257452, 1.272415] |
+| AB2-25 | 6.647999 ± 0.015873 [6.630062, 6.660230] | 65.633 ± 0.420 [65.150, 65.917] | 3.95342 ± 0.01235 [3.93973, 3.96372] | 1.097618 ± 0.005580 [1.091686, 1.102763] |
+
+[Audited primary measurements, figures, paired grids and recovery evidence](experiment-artifacts/extension-20261130-primary-complete/README.md)
+are published as a cumulative snapshot explicitly pending the two guidance checks.
+Earlier snapshots remain unchanged. Different sample counts and noise cohorts
+prevent attributing the change from the earlier 5,000-image results to count
+alone. Raw FID across counts is not model improvement; the model is unchanged.
 
 ## Held-out evidence — 29 November 2026
 
