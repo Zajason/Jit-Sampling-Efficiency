@@ -4,11 +4,11 @@ Status: pilot, uniform solver screen, schedule validation and both frozen final 
 
 **The original study generated 70,384 pretrained benchmark images:** 40,384 in the historical pilot/screen/validation and 30,000 in the two new held-out repeats. Official upstream files and FID statistics match their pinned hashes. Full sample sets remain on the research disk; compact evidence is archived in Git.
 
-## Extension — primary repeats complete, guidance pending (30 November 2026)
+## Extension — four stages accepted, CFG 5 pending (30 November 2026)
 
 The separately [predeclared extension](extension-protocol.md) has completed all
 90,000 primary images: three independent 10,000-image repeats per method at CFG 3.
-The paired CFG 1/5 exploratory checks remain pending. The first generation
+The CFG 1 exploratory check is accepted; CFG 5 remains pending. The first generation
 was preserved across a controller-only editable-metadata mismatch and audited
 into a new attempt before FID; see [decision 002](decisions/002-editable-environment-and-generation-recovery.md).
 
@@ -45,6 +45,26 @@ are published as a cumulative snapshot explicitly pending the two guidance check
 Earlier snapshots remain unchanged. Different sample counts and noise cohorts
 prevent attributing the change from the earlier 5,000-image results to count
 alone. Raw FID across counts is not model improvement; the model is unchanged.
+
+### Exploratory guidance — CFG 1 accepted, CFG 5 pending
+
+One balanced 2,000-image set per method, seed 20361106. These rows have their
+own same-CFG reference and never enter the three primary repeat statistics.
+
+| CFG | Method | Sampler ms/image | Speedup | FID | FID/reference |
+|---|---|---:|---:|---:|---:|
+| 1 | Heun-50 | 256.779 | 1.000x | 44.33575 | 1.00000 |
+| 1 | Euler-25 | 65.059 | 3.947x | 50.19974 | 1.13226 |
+| 1 | AB2-25 | 64.836 | 3.960x | 47.53667 | 1.07220 |
+
+AB2 meets the observed target in this single CFG 1 check (ratio 1.072197188,
+speedup 3.960446899x); Euler misses its quality limit (ratio 1.132263275).
+There is no repeat SD for either guidance condition. This does not establish
+guidance-wide robustness or an optimal CFG. The pending CFG 5 run has identical
+noise seeds/labels and settings except for CFG; both saved pair inventories
+and manifest controls were compared directly.
+
+[Four-stage cumulative evidence snapshot](experiment-artifacts/extension-20261130-cfg1-complete/README.md).
 
 ## Held-out evidence — 29 November 2026
 

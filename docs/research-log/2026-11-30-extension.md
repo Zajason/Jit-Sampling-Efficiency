@@ -141,3 +141,27 @@ Snapshot `docs/experiment-artifacts/extension-20261130-primary-complete/` has
 visually inspected. It is explicitly partial because both guidance stages
 remain pending. CFG 1 generation has started; publishing used the frozen
 exporter after that stage completed its sampler timing rounds.
+
+## First exploratory guidance condition accepted
+
+CFG 1, seed 20361106, 2,000 balanced images/configuration:
+
+| Method | Sampler ms/image | Speedup | FID | FID/reference | Observed combined target |
+|---|---:|---:|---:|---:|---|
+| Heun-50 | 256.779400 | 1.000000 | 44.335750077 | 1.000000000 | Reference |
+| Euler-25 | 65.058568 | 3.946896 | 50.199741562 | 1.132263275 | Miss |
+| AB2-25 | 64.835966 | 3.960447 | 47.536666540 | 1.072197188 | Meet |
+
+Generation/FID exited cleanly; subsequent CUDA health checks passed, with
+matching source-aware environments. Supervised generation wall time was
+946.612120139 seconds and FID was 21.502731854 seconds, excluded from sampler
+timing. This is one exploratory repeat, not a primary repeat or a robustness
+guarantee. Its outcome does not change the three primary results.
+
+Direct comparison of both guidance stages' saved pairs and manifest settings
+confirmed exactly 2,000 identical records and controls differing only in CFG.
+CFG 5 generation is underway. The four-stage cumulative snapshot
+`docs/experiment-artifacts/extension-20261130-cfg1-complete/` contains 114
+verified payload files; the primary summaries match the earlier primary-only
+snapshot exactly. Its measured figure and paired grid were visually inspected.
+The frozen exporter ran after CFG 5's timing rounds, during image generation.

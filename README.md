@@ -217,8 +217,9 @@ noise blocks and limitations before execution.
 All [three audited 10,000-image primary repeats](docs/experiment-artifacts/extension-20261130-primary-complete/README.md)
 are complete. AB2 achieves 3.9397x–3.9637x sampler speedup with observed
 FID/reference 1.10276, 1.09169 and 1.09841, meeting the frozen target in two of
-three repeats. Euler misses in all three. Both paired guidance checks remain
-pending. Preserve the target miss alongside the earlier 5,000-image evidence;
+three repeats. Euler misses in all three. The [CFG 1 exploratory check](docs/experiment-artifacts/extension-20261130-cfg1-complete/README.md)
+is accepted: AB2 FID/reference 1.07220 at 3.9604x acceleration. CFG 5 remains
+pending. Preserve the primary target miss alongside the earlier 5,000-image evidence;
 do not compare raw FIDs across counts as model improvement.
 
 ```bash

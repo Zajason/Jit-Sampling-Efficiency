@@ -25,3 +25,21 @@ The target is at least 2x measured sampler acceleration with observed FID/refere
 Chong and Forsyth, [Effectively Unbiased FID and Inception Score and where to find them](https://arxiv.org/abs/1911.07023), CVPR 2020, show that finite-sample FID has model-dependent bias. Equal sample counts alone do not remove that bias. This project uses equal counts to control its comparisons, but does not implement their infinite-sample extrapolation or claim an unbiased FID estimate.
 
 Consequently, compare the three finalists within each 5,000-image repeat. Do not interpret a lower raw score relative to the earlier 2,000-image screen as an improvement in the unchanged model. Report both held-out estimates, their paired reference ratios and descriptive repeat variation. Population-level quality claims would require a stronger evaluation design; that is a limitation of this resource-limited semester study.
+
+## Larger-sample follow-up
+
+The separately predeclared extension adds three independent 10,000-image
+repeats of the frozen finalists at CFG 3, plus paired single-repeat 2,000-image
+guidance checks at CFG 1 and 5. Three-repeat SD and ranges describe sampling
+variation; they do not remove the model-dependent FID bias discussed above or
+constitute confidence intervals. Keep each guidance condition separate from
+the primary repeat statistics.
+
+The three primary repeats show AB2 below equal-cost Euler in observed FID,
+with approximately 3.95x sampler acceleration versus Heun. AB2 meets the chosen
+combined target in two of three repeats; its quality ratios straddle the 1.10
+limit. This makes the question worth investigating while qualifying a broad
+claim that the target is consistently met. The earlier two 5,000-image repeats
+and this extension differ in both count and noise cohort, so they do not
+isolate a causal effect of sample count. See experiment-results.md for all
+per-repeat values and the archived measurements.
