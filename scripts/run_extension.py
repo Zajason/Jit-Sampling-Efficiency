@@ -8,6 +8,7 @@ import sys
 from check_environment import qualify
 from jit_pilot.audit import audit_run
 from jit_pilot.extension import load_extension
+from jit_pilot.environment import environments_match
 from jit_pilot.lifecycle import execute_worker, verify_stage_worker
 from jit_pilot.provenance import ROOT, sha256, source_identity, write_json
 from jit_pilot.upstream import verify_source
@@ -50,13 +51,19 @@ def main():
         save()
         qualification_dir = out/('qualification' if not args.resume else datetime.now(timezone.utc).strftime('qualification-%Y%m%dT%H%M%SZ'))
         environment = qualify(qualification_dir, checkpoint)['environment']
-        if args.resume and json.loads((out/'qualification/qualification.json').read_text())['environment'] != environment:
-            raise ValueError('Environment changed; start a new attempt')
+        if args.resume:
+            previous_qualification = json.loads((out/'qualification/qualification.json').read_text())
+            if not environments_match(previous_qualification['environment'], environment,
+                    previous_qualification['probes'][0]['source'], identity['source']):
+                raise ValueError('Environment changed; start a new attempt')
         def health(name, phase):
             result = qualify(out/f'{name}-after-{phase}', checkpoint, False)
             receipt = out/f'{name}-{phase}-worker.json'
             record = json.loads(receipt.read_text())
-            record.update(gpu_health_after_stage=result['status'], environment_match=result['environment'] == environment)
+            record.update(gpu_health_after_stage=result['status'],
+                environment_match=environments_match(environment, result['environment'],
+                    identity['source'], result['probes'][0]['source']),
+                environment_comparison='All dependencies/runtime fields exact; this project editable HEAD is checked through actual execution source')
             write_json(receipt, record)
             verify_stage_worker(receipt)
         for stage in stages:
