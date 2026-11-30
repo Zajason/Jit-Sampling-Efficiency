@@ -55,3 +55,33 @@ PYTHONPATH=/mnt/research/jit-sampling/extension-frozen-20261130/src \
   --output results/extension-20261130-002 \
   --import-generation replication-1=/mnt/research/jit-sampling/results/extension-20261129-001/replication-1
 ```
+
+Frozen continuation revision: `d74c8e8`. The new controller started at
+`2026-11-30T07:34:37.437581+00:00`. Its qualification, complete-generation import,
+new CUDA health check, GPU FID and post-FID health check all passed. The FID
+worker exited cleanly in 83.858424494 seconds of supervised wall time. This is
+metric-stage wall time, excluded from sampler timing.
+
+## First accepted primary repeat
+
+Seed 20301106, 10,000 balanced images/configuration, CFG 3:
+
+| Method | Sampler ms/image | Speedup | FID | FID/reference | Observed combined target |
+|---|---:|---:|---:|---:|---|
+| Heun-50 | 259.695136 | 1.000000 | 6.039585626 | 1.000000000 | Reference |
+| Euler-25 | 65.352977 | 3.973731 | 7.666530621 | 1.269380235 | Miss |
+| AB2-25 | 65.916983 | 3.939730 | 6.660230172 | 1.102762770 | Miss |
+
+AB2 retains approximately 3.94x acceleration and improves on equal-cost Euler,
+but its observed FID ratio is just above the predeclared 1.10 limit in this
+repeat. Keep this miss; do not change the threshold or tune candidates. The
+two remaining primary repeats and both exploratory guidance conditions are
+pending. One completed repeat has no estimated repeat SD. Do not compare its
+raw FID to the earlier 5,000-image estimates as model improvement.
+
+First compact snapshot:
+`docs/experiment-artifacts/extension-20261130-replication-1/`. Its archive receipt
+verifies the compact payload, including the original failed-status/worker/
+qualification evidence and the explicit import record. Full original and
+copied PNG sets remain on disk. The paired grid and measured figure were
+visually inspected. Repeat 2 generation is now underway in the frozen worktree.

@@ -1,0 +1,19 @@
+{
+  "command": [
+    "/mnt/research/jit-sampling/extension-frozen-20261130/.venv/bin/python",
+    "-m",
+    "jit_pilot.preflight",
+    "--mode",
+    "health",
+    "--output",
+    "/mnt/research/jit-sampling/results/extension-20261130-002/replication-1-after-fid/health.json",
+    "--checkpoint",
+    "/mnt/research/jit-sampling/checkpoints/jit-b-16.pth"
+  ],
+  "artifacts_complete": true,
+  "worker_exit": "clean",
+  "returncode": 0,
+  "gpu_health_after_stage": "unchecked",
+  "pid": 100386,
+  "elapsed_seconds": 1.5424760059977416
+}

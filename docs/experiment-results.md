@@ -2,7 +2,29 @@
 
 Status: pilot, uniform solver screen, schedule validation and both frozen final evaluations completed. The new final study ran on CUDA on 29 November 2026 and passed image/timing/FID audits and independent post-exit CUDA checks.
 
-**70,384 pretrained benchmark images generated:** 40,384 in the historical pilot/screen/validation and 30,000 in the two new held-out repeats. Official upstream files and FID statistics match their pinned hashes. Full sample sets remain on the research disk; compact evidence is archived in Git.
+**The original study generated 70,384 pretrained benchmark images:** 40,384 in the historical pilot/screen/validation and 30,000 in the two new held-out repeats. Official upstream files and FID statistics match their pinned hashes. Full sample sets remain on the research disk; compact evidence is archived in Git.
+
+## Extension in progress — 30 November 2026
+
+The separately [predeclared extension](extension-protocol.md) adds three fresh
+10,000-image primary repeats and paired CFG 1/5 exploratory checks. One primary
+repeat is accepted; the other four stages are pending. Its complete generation
+was preserved across a controller-only editable-metadata mismatch and audited
+into a new attempt before FID. See [decision 002](decisions/002-editable-environment-and-generation-recovery.md).
+
+| First 10,000-image repeat | Sampler ms/image | Speedup | FID | FID/reference |
+|---|---:|---:|---:|---:|
+| Heun-50 | 259.695 | 1.000x | 6.03959 | 1.00000 |
+| Euler-25 | 65.353 | 3.974x | 7.66653 | 1.26938 |
+| AB2-25 | 65.917 | 3.940x | 6.66023 | 1.10276 |
+
+AB2's observed FID ratio is just above 1.10, so it **misses the combined target
+in this repeat**, despite retaining the sampling acceleration. Euler also
+misses. This result qualifies the earlier 5,000-image evidence; it does not
+justify changing the frozen threshold. Raw FID values across different sample
+counts do not measure an improvement in the unchanged model. There is no
+repeat SD yet. [Audited measurements, figure, selected grid and recovery evidence](experiment-artifacts/extension-20261130-replication-1/README.md)
+are published as an explicitly partial snapshot.
 
 ## Held-out evidence — 29 November 2026
 

@@ -213,6 +213,12 @@ These are new evaluations; they do not replace the original results. The
 [extension protocol](docs/extension-protocol.md) records the questions, controls,
 noise blocks and limitations before execution.
 
+The [first audited 10,000-image repeat](docs/experiment-artifacts/extension-20261130-replication-1/README.md)
+is available. AB2 achieves 3.9397x sampler speedup but has observed FID/reference
+1.10276, just above the frozen 1.10 limit. Two primary repeats and both guidance
+checks remain pending. Preserve this miss alongside the earlier 5,000-image
+outcomes; do not compare raw FIDs across sample counts as model improvement.
+
 ```bash
 python scripts/run_extension.py --dry-run --output results/extension-NEW
 python scripts/run_extension.py --checkpoint checkpoints/jit-b-16.pth \
