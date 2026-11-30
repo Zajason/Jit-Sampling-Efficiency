@@ -65,7 +65,7 @@ if(createHash('sha256').update(earlierBytes).digest('hex')!==earlierReceipt.file
 const earlier=JSON.parse(earlierBytes.toString()).find(r=>r.configuration==='ab2_25');
 if(earlier.repeats!==2||earlier.samples_per_repeat!==5000)throw Error('Earlier protocol count differs');
 replace('AB2 meets the observed target in both repeats at about 4× speedup. Euler does not.',
- `AB2 target passes: ${count(ab2)}/3 at 10,000 images, ${count(earlier)}/${earlier.repeats} at 5,000. Euler: ${count(euler)}/3 in the extension.`);
+ `AB2 target passes: ${count(ab2)}/3 at 10,000 images, ${count(earlier)}/${earlier.repeats} at 5,000. Euler: ${count(euler)}/3 at CFG 3.`);
 replace('No support yet for H2','Exploratory guidance checks');
 const stress=cfg=>summary.measurements.find(r=>r.kind==='exploratory'&&r.cfg===cfg&&r.configuration==='ab2_25');
 replace('Neither tested nonuniform grid beat uniform AB2 on separate validation seeds.',
@@ -111,4 +111,11 @@ const result=await finalizePresentation({workspaceDir:build,candidatePath:build+
  fontPolicy:{basis:'reference',families:['DM Serif Display','Manrope'],referencePath:source,
   referenceSha256:createHash('sha256').update(await fs.readFile(source)).digest('hex')},
  receiptPath:build+'/validation.json'});
+// Render a fresh import of the exact validated final file without editing it.
+const finalDeck=await PresentationFile.importPptx(await FileBlob.load(build+'/output/presentation-extension.pptx'));
+if(finalDeck.slides.items.length!==6)throw Error('Final round-trip slide count differs');
+await fs.mkdir(build+'/final-preview',{recursive:true});
+for(let i=0;i<6;i++){
+ await fs.writeFile(build+`/final-preview/slide-${i+1}.png`,new Uint8Array(await (await finalDeck.export({slide:finalDeck.slides.items[i],format:'png',scale:1})).arrayBuffer()));
+}
 console.log(JSON.stringify(result));

@@ -185,6 +185,16 @@ The [six-slide PowerPoint](jit-sampling-efficiency/presentation.pptx) was subseq
 
 The [updated six-slide copy](jit-sampling-efficiency/presentation-20261129.pptx) retains that focus, with held-out measurements on the last slide only. Its result table is native and editable; [the update source and build notes](jit-sampling-efficiency/presentation-build.md) explain how it reads measured data. The original deck is preserved.
 
+The [extension PowerPoint](jit-sampling-efficiency/presentation-extension-20261130.pptx)
+uses the completed five-stage archive. Slides 1–5 retain the question,
+literature, hypotheses and methods; only slide 6 contains measured outcomes.
+Its table is native and editable. All six slides were rendered from a fresh
+import of the exact validated file and visually inspected; table/text values
+match audited JSON. [Previews and provenance](experiment-artifacts/presentation-extension-20261130/README.md)
+are published separately so the measured archive stays unchanged. The
+[extension outline](jit-sampling-efficiency/presentation-outline-extension-20261130.md)
+and builder are tracked. Earlier decks remain intact.
+
 Local originals remain at `/mnt/research/jit-sampling/results/presentation-20261105-002/` and in each generation run.
 
 Source snapshots, manifests, checkpoint/evaluator provenance, settings, labels/noise seeds and the completed-stage audit are preserved under `/mnt/research/jit-sampling/results/study-20261105-001/`.

@@ -1,0 +1,15 @@
+{
+  "status": "complete",
+  "files": {
+    "README.md": "f79ab334dd93d36fe9cefd0b73cae2fafe3f39f30daea012eb6aeef668317f9d",
+    "manifest.json": "bb1ad6f25c567f1dafc0c066324cf6364c7f84f44c6b78463546172b9abe12ee",
+    "presentation.pptx": "59214993344128570a5e7486d16a742b684003f792dabb38cf64df6c8eb47480",
+    "slide-1.png": "35dfa68af0b37efecc7ed7ec5c90f3f0c6edf93fd6775794d2fb0648ef30497c",
+    "slide-2.png": "3ceb6a4eb9350ed10996d056f4c6b6022aa092e1e38f610fe8158200a0cfe76e",
+    "slide-3.png": "b64a21c46d3da8d75446279ae08a9950e295e19b4cac37390179e1c469fd2ff6",
+    "slide-4.png": "c3723ecb75788b4627e07e0eeb1e98b511d8e414e75b0b1047e72e3e133aa6a6",
+    "slide-5.png": "093c8149d4ff81e890f6ceef3758522ae30ab641ad9681f601e6ebe2a98c3278",
+    "slide-6.png": "14f7169846503a3b970235551e5893fd0c69ff443f9799b64fe18e9bc892522e"
+  },
+  "note": "Presentation and final-file renders only; measured evidence is in the separately preserved extension-20261130-complete archive."
+}

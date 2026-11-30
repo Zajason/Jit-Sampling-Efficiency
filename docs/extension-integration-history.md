@@ -15,11 +15,17 @@ commits. All published history and earlier result snapshots remain preserved.
 | `d74c8e8` | Apply the source-aware check to both controllers and document recovery; frozen continuation source |
 | `36cee81` | Publish primary repeat 1, including its observed target miss |
 | `dfe81d9` | Publish primary repeat 2, including its target pass and the mixed two-repeat evidence |
+| `80ed5fc` | Add the commit map and reproduce the real editable-metadata comparison failure |
+| `3ba6fb5` | Preserve presentation emphasis and keep earlier protocol outcomes separate |
+| `cad0f0d` | Retain a falsifiable H2 and the negative grid-validation finding |
+| `3eed641` | Publish all three primary repeats, descriptive ranges/SD and the target miss |
+| `ee3f4cb` | Publish the first paired guidance condition and primary interpretation |
+| `36dda04` | Complete all 102,000 outputs and publish both guidance outcomes |
 
 Later evidence and presentation commits follow these in the branch history.
 Use `git log --oneline fb254f2..HEAD` and `git show <commit>` to inspect them.
-The running continuation stays at `d74c8e8`, even while documentation and data
-commits advance the publishing checkout. The generation modules are byte-identical
+The completed continuation stayed at `d74c8e8`, while documentation and data
+commits advanced the publishing checkout. The generation modules are byte-identical
 between `35f92e4` and `d74c8e8`; imported repeat 1 retains its original source.
 
 ## Reproduce the real comparison bug without a GPU
@@ -57,3 +63,20 @@ manifest, receipts and worker-health records for the underlying evidence.
 `archive.json` checksums the compact published payload; the full per-run image
 receipts refer to the preserved local datasets. Primary and guidance cohorts
 stay separate, and cumulative snapshots must never be pooled as new repeats.
+
+## Completed publication
+
+The full measured archive is `extension-20261130-complete` (134 verified
+payloads); presentation delivery is in the separate
+`presentation-extension-20261130` archive (nine verified payloads). The final
+presentation publication is a separate commit after the measured evidence.
+All five stages completed, ten generation/FID workers exited cleanly and
+passed subsequent CUDA checks, and the controller returned 0. The frozen
+execution checkout is clean. Per-run sources remain pinned independently of
+these publication commits.
+
+Integration preserves every batch with a normal non-squashed merge, retaining
+the latest remote main history. That remote's `98910b8` tree matched the
+original `fb254f2` baseline exactly when fetched. Branch and merged-main CI
+are checked as part of publication; CI runs CPU checks only. The recorded
+64-test opt-in CUDA run and actual audited experiments provide the GPU evidence.

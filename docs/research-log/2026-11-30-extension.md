@@ -202,3 +202,25 @@ none. Both AB2 guidance checks pass, but they cannot establish broad robustness.
 The proposal study and requested extension are complete; further sample-size,
 model and uncertainty work would be a separate research scope. Final deck
 rendering and repository integration follow in separate publication batches.
+
+## Presentation delivery and integration preparation
+
+The six-slide extension deck was built only after all five accepted stages
+were exported. Package, geometry, reference-font, native-table and fresh-import
+checks passed. All six exact final-file renders were visually inspected.
+An independent Python OOXML check matched all 24 table cells, both guidance
+ratios, primary target counts and retained H2/negative result to audited data.
+The delivered PPTX SHA-256 is
+`59214993344128570a5e7486d16a742b684003f792dabb38cf64df6c8eb47480`.
+No desktop PowerPoint rendering is claimed.
+
+The original `presentation-20261129.pptx` hash remains
+`aa7224191d80e3965555d611f22ca8e6b394bcacef319fe647199e6e579388bc`.
+The extension copy is a new file; its matching render/provenance archive is
+separate from the final measured archive. Only slide 6 contains measured
+results. Prior 5,000-image results remain separate from the extension means.
+
+Result batch `36dda04` was pushed before presentation publication. Remote
+main was fetched at `98910b8`; its file tree exactly matches the original
+`fb254f2` baseline. Preserve its newer history and all extension batches in
+a normal non-squashed merge after final branch CI succeeds.

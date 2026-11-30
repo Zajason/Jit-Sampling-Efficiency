@@ -13,6 +13,8 @@ This project tests whether existing numerical sampling methods can generate JiT 
 - [Earlier full revised draft](docs/jit-sampling-efficiency/original-revised-proposal.md)
 - [Six-slide research presentation](docs/jit-sampling-efficiency/presentation.pptx)
 - [Updated six-slide presentation with held-out evidence](docs/jit-sampling-efficiency/presentation-20261129.pptx)
+- [Six-slide extension presentation](docs/jit-sampling-efficiency/presentation-extension-20261130.pptx)
+- [Extension deck previews and provenance](docs/experiment-artifacts/presentation-extension-20261130/README.md)
 - [Measured preliminary results](docs/experiment-results.md)
 - [Archived result data, figures and paired grids](docs/experiment-artifacts/2026-11-05/README.md)
 - [New held-out results, figures and intermediate predictions](docs/experiment-artifacts/2026-11-29/README.md)
