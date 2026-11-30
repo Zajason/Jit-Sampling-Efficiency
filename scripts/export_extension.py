@@ -11,6 +11,7 @@ from jit_pilot.audit import audit_run
 from jit_pilot.extension import build_stages, summarize_stages
 from jit_pilot.lifecycle import verify_stage_worker
 from jit_pilot.provenance import ROOT, sha256, verify_receipt, write_json
+from jit_pilot.recovery import verify_stage_identity
 
 
 def main():
@@ -39,9 +40,7 @@ def main():
     reports, rows = {}, {}
     for stage in stages[:len(completed)]:
         name = stage['name']; directory = study/name
-        manifest = json.loads((directory/'manifest.json').read_text())
-        if manifest['settings'] != stage['settings'] or manifest['checkpoint_sha256'] != record['identity']['checkpoint_sha256'] or manifest['identity']['source'] != record['identity']['source'] or manifest['upstream'] != record['identity']['upstream']:
-            raise ValueError('Archived stage source, checkpoint, upstream or settings differ')
+        verify_stage_identity(directory, stage['settings'], record['identity'])
         for phase in ['generation', 'fid']:
             verify_stage_worker(study/f'{name}-{phase}-worker.json')
         reports[name] = audit_run(directory, True, require_receipt=True)
@@ -64,7 +63,8 @@ def main():
             if path.name.endswith('-worker.json') and not any(path.name.startswith(name+'-') for name in completed):
                 continue
             shutil.copy2(path, args.output/path.name)
-        elif path.is_dir() and (path.name.startswith('qualification') or any(path.name.startswith(name+'-after-') for name in completed)):
+        elif path.is_dir() and (path.name.startswith('qualification') or any(
+                path.name.startswith(name+'-after-') or path.name == name+'-import-evidence' for name in completed)):
             shutil.copytree(path, args.output/path.name)
     write_json(args.output/'extension-summary.json', summary)
     fields = list(summary['measurements'][0])

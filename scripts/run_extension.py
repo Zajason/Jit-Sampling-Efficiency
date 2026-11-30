@@ -9,6 +9,7 @@ from check_environment import qualify
 from jit_pilot.audit import audit_run
 from jit_pilot.extension import load_extension
 from jit_pilot.environment import environments_match
+from jit_pilot.recovery import pin_generation, import_generation, verify_stage_identity
 from jit_pilot.lifecycle import execute_worker, verify_stage_worker
 from jit_pilot.provenance import ROOT, sha256, source_identity, write_json
 from jit_pilot.upstream import verify_source
@@ -20,6 +21,8 @@ def main():
     parser.add_argument('--checkpoint', type=Path, default=ROOT/'checkpoints/jit-b-16.pth')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--resume', action='store_true')
+    parser.add_argument('--import-generation', action='append', default=[], metavar='STAGE=RUN',
+                        help='Explicitly audit/copy fully completed generation into a new attempt before new FID')
     parser.add_argument('--dry-run', action='store_true', help='Validate the frozen plan without CUDA or output writes')
     args = parser.parse_args()
     plan, stages, ranges = load_extension(args.plan)
@@ -35,6 +38,16 @@ def main():
                     source=source_identity(), upstream=verify_source(ROOT/'vendor/official-jit'))
     out = args.output.resolve()
     previous = json.loads((out/'study.json').read_text()) if args.resume else None
+    imports = {}
+    for item in args.import_generation:
+        name, path = item.split('=', 1)
+        if name in imports or name not in {s['name'] for s in stages}:
+            raise ValueError('Duplicate or unknown generation import stage')
+        imports[name] = pin_generation(path)
+    if previous and not imports:
+        imports = previous['identity'].get('imports', {})
+    if imports:
+        identity['imports'] = imports
     if previous and previous['identity'] != identity:
         raise ValueError('Extension identity changed; start a new attempt')
     out.mkdir(parents=True, exist_ok=args.resume)
@@ -76,23 +89,23 @@ def main():
             if directory.exists():
                 if not args.resume:
                     raise ValueError('Stage directory exists; never overwrite')
-                manifest = json.loads((directory/'manifest.json').read_text())
-                if manifest['settings'] != settings or manifest['checkpoint_sha256'] != checkpoint_hash or manifest.get('identity', {}).get('source') != identity['source']:
-                    raise ValueError('Extension stage identity mismatch')
+                verify_stage_identity(directory, settings, identity)
                 audit_run(directory, True, require_receipt=True)
                 for phase in ['generation', 'fid']:
                     verify_stage_worker(out/f'{name}-{phase}-worker.json')
             else:
                 write_json(out/f'{name}.json', settings)
                 state['phase'] = 'generation'; save()
-                execute_worker([sys.executable, '-m', 'jit_pilot.run', '--config', str(out/f'{name}.json'),
-                    '--checkpoint', str(checkpoint), '--output', str(directory)],
-                    out/f'{name}-generation.log', out/f'{name}-generation-worker.json', directory/'artifacts.json',
-                    completion_key='files', completion_value=None, cwd=ROOT)
+                if name in imports:
+                    import_generation(imports[name], directory, settings, identity, environment)
+                    print(f'Imported complete audited generation for {name}; original attempt preserved', flush=True)
+                else:
+                    execute_worker([sys.executable, '-m', 'jit_pilot.run', '--config', str(out/f'{name}.json'),
+                        '--checkpoint', str(checkpoint), '--output', str(directory)],
+                        out/f'{name}-generation.log', out/f'{name}-generation-worker.json', directory/'artifacts.json',
+                        completion_key='files', completion_value=None, cwd=ROOT)
                 audit_run(directory, require_receipt=True)
-                manifest = json.loads((directory/'manifest.json').read_text())
-                if manifest['identity']['source'] != identity['source'] or manifest['settings'] != settings:
-                    raise ValueError('Source or settings changed during generation')
+                verify_stage_identity(directory, settings, identity)
                 health(name, 'generation')
                 state['phase'] = 'fid'; save()
                 execute_worker([sys.executable, '-m', 'jit_pilot.fid', '--run', str(directory)],
