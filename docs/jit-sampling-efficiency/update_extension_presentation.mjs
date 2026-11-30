@@ -46,12 +46,10 @@ replace('Protocol: configs/solver-budgets.json and docs/experiment-protocol.md. 
  'Protocols: docs/experiment-protocol.md and docs/extension-protocol.md. Freeze methods and seed blocks before evaluation.');
 replace('Test the trade-off, not just the step count','Quality, computational cost and repeatability');
 replace('What would support the hypotheses?','Evidence and interpretation');
-const h2=snapshot.records.find(r=>r.text==='H2: a validation-selected nonuniform grid improves held-out quality at the same solver and budget.');
-if(!h2)throw Error('Missing H2 source anchor');
-p.resolve(h2.id).text.replace('a validation-selected nonuniform grid improves held-out quality at the same solver and budget.',
- 'timestep placement at fixed cost. The original validation favored the uniform grid.');
 replace('A target to test. Negative results still map useful operating points and the limits of reuse.',
  'Extension: larger independent repeats and paired guidance checks. Repeat SD describes variation.');
+replace('Finite-sample FID supports further study; it does not establish a population-level quality guarantee.',
+ 'Uniform grid favored in validation. Finite-sample results give no population-level quality guarantee.');
 replace('PRELIMINARY EVIDENCE · HELD-OUT REPEATS','FOLLOW-UP EVIDENCE · PREDECLARED EXTENSION');
 replace('Preliminary held-out evidence','Larger-sample replication and guidance');
 replace('Two independent seeds · 5,000 balanced images per configuration and repeat',

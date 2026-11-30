@@ -38,8 +38,8 @@ sampling code or data and does not substitute for final visual inspection.
 The five methodology/literature slides have a separate private layout preview
 using the exact presentation builder's method edits. This preview renders no
 extension result slide and creates no deliverable PPTX. The changed design and
-evaluation slides were visually inspected. Replacing only the H2 body text
-preserves its original bold label and regular body emphasis.
+evaluation slides were visually inspected. The original falsifiable H2 sentence and its bold-label/regular-body emphasis
+remain intact; the negative grid-validation finding appears on the results slide.
 
 The results slide also reads the checksum-verified original 5,000-image summary
 to show its target-pass count separately from the three 10,000-image outcomes.
