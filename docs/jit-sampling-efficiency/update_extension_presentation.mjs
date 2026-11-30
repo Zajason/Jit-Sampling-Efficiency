@@ -46,8 +46,10 @@ replace('Protocol: configs/solver-budgets.json and docs/experiment-protocol.md. 
  'Protocols: docs/experiment-protocol.md and docs/extension-protocol.md. Freeze methods and seed blocks before evaluation.');
 replace('Test the trade-off, not just the step count','Quality, computational cost and repeatability');
 replace('What would support the hypotheses?','Evidence and interpretation');
-replace('H2: a validation-selected nonuniform grid improves held-out quality at the same solver and budget.',
- 'H2 tests timestep placement at fixed cost. The original validation favored the uniform grid.');
+const h2=snapshot.records.find(r=>r.text==='H2: a validation-selected nonuniform grid improves held-out quality at the same solver and budget.');
+if(!h2)throw Error('Missing H2 source anchor');
+p.resolve(h2.id).text.replace('a validation-selected nonuniform grid improves held-out quality at the same solver and budget.',
+ 'timestep placement at fixed cost. The original validation favored the uniform grid.');
 replace('A target to test. Negative results still map useful operating points and the limits of reuse.',
  'Extension: larger independent repeats and paired guidance checks. Repeat SD describes variation.');
 replace('PRELIMINARY EVIDENCE · HELD-OUT REPEATS','FOLLOW-UP EVIDENCE · PREDECLARED EXTENSION');
@@ -58,8 +60,14 @@ replace('Encouraging for H1','Primary observed target');
 const ab2=summary.primary.find(r=>r.configuration==='ab2_25');
 const euler=summary.primary.find(r=>r.configuration==='euler_25');
 const count=r=>r.observed_target_met_per_repeat.filter(Boolean).length;
+const earlierRoot=root+'/docs/experiment-artifacts/2026-11-29';
+const earlierReceipt=JSON.parse(await fs.readFile(earlierRoot+'/archive.json','utf8'));
+const earlierBytes=await fs.readFile(earlierRoot+'/figures/final-summary.json');
+if(createHash('sha256').update(earlierBytes).digest('hex')!==earlierReceipt.files['figures/final-summary.json'])throw Error('Earlier summary checksum differs');
+const earlier=JSON.parse(earlierBytes.toString()).find(r=>r.configuration==='ab2_25');
+if(earlier.repeats!==2||earlier.samples_per_repeat!==5000)throw Error('Earlier protocol count differs');
 replace('AB2 meets the observed target in both repeats at about 4× speedup. Euler does not.',
- `AB2 met the observed target in ${count(ab2)}/3 repeats. Euler: ${count(euler)}/3. Target: ≥2× faster and FID ratio ≤1.10.`);
+ `AB2 target passes: ${count(ab2)}/3 at 10,000 images, ${count(earlier)}/${earlier.repeats} at 5,000. Euler: ${count(euler)}/3 in the extension.`);
 replace('No support yet for H2','Exploratory guidance checks');
 const stress=cfg=>summary.measurements.find(r=>r.kind==='exploratory'&&r.cfg===cfg&&r.configuration==='ab2_25');
 replace('Neither tested nonuniform grid beat uniform AB2 on separate validation seeds.',
@@ -84,7 +92,7 @@ for(let row=0;row<4;row++)for(let col=0;col<6;col++){
 }
 p.slides.items[3].speakerNotes.text='Original screen and schedule-validation protocol: docs/experiment-protocol.md. Predeclared extension: docs/extension-protocol.md and configs/extension.json. Methods and checkpoint are frozen. Three independent 10000-image primary repeats at CFG 3; paired single-repeat 2000-image guidance stress checks at CFG 1 and 5. These exploratory checks do not establish guidance-wide robustness.';
 p.slides.items[4].speakerNotes.text+='\nFinite-sample FID limitation: https://arxiv.org/abs/1911.07023 . More samples and repeats do not remove model-dependent bias. The extension reports descriptive sample SD, without a confidence interval or population-level quality guarantee.';
-p.slides.items[5].speakerNotes.text='All measurements come from '+report+'/extension-summary.json and its checksummed archive. The table reports means across the three 10000-image primary repeats; FID SD is sample SD across repeats, not a confidence interval. Mean FID/reference is the mean of paired within-repeat ratios. The guidance values are separate 2000-image single-repeat estimates with shared noise/labels and same-condition Heun references. Do not compare raw FID across different counts. The earlier two 5000-image repeats remain in the original dated archive. No tuning or re-selection used extension results. FID bias reference: https://arxiv.org/abs/1911.07023 .';
+p.slides.items[5].speakerNotes.text='All extension measurements come from '+report+'/extension-summary.json and its checksummed archive. The table reports means across the three 10000-image primary repeats; FID SD is sample SD across repeats, not a confidence interval. Mean FID/reference is the mean of paired within-repeat ratios. The guidance values are separate 2000-image single-repeat estimates with shared noise/labels and same-condition Heun references. Do not compare raw FID across different counts. Earlier target-pass counts come from the checksum-verified '+earlierRoot+'/figures/final-summary.json. Those two 5000-image repeats are reported separately and never enter the extension means or SD. Both count and noise cohorts differ between the original and extension protocols, so this comparison does not isolate a causal sample-count effect. No tuning or re-selection used extension results. FID bias reference: https://arxiv.org/abs/1911.07023 .';
 await fs.mkdir(build+'/candidate',{recursive:true});
 await fs.writeFile(build+'/candidate/table-values.json',JSON.stringify(values,null,2));
 for(let i=0;i<p.slides.items.length;i++){

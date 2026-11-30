@@ -34,3 +34,15 @@ An early native-table API check found that imported cell text has no readable
 documented complete `text.style = {...}` setter after replacing each cell's
 value. The setter probe and Node syntax check pass. This check changes no
 sampling code or data and does not substitute for final visual inspection.
+
+The five methodology/literature slides have a separate private layout preview
+using the exact presentation builder's method edits. This preview renders no
+extension result slide and creates no deliverable PPTX. The changed design and
+evaluation slides were visually inspected. Replacing only the H2 body text
+preserves its original bold label and regular body emphasis.
+
+The results slide also reads the checksum-verified original 5,000-image summary
+to show its target-pass count separately from the three 10,000-image outcomes.
+Those earlier measurements never enter extension means or SD. Speaker notes
+explain that both sample count and noise cohort differ, so these outcomes do
+not isolate a causal effect of sample count.
