@@ -1,14 +1,16 @@
-# JiT sampling experiments — completed evidence and remaining work
+# JiT sampling experiments — completed study and extension
 
-Status: pilot, uniform solver screen, schedule validation and both frozen final evaluations completed. The new final study ran on CUDA on 29 November 2026 and passed image/timing/FID audits and independent post-exit CUDA checks.
+Status: pilot, uniform solver screen, schedule validation, both original final evaluations and all five extension stages completed. The new final study ran on CUDA on 29 November 2026 and passed image/timing/FID audits and independent post-exit CUDA checks.
 
 **The original study generated 70,384 pretrained benchmark images:** 40,384 in the historical pilot/screen/validation and 30,000 in the two new held-out repeats. Official upstream files and FID statistics match their pinned hashes. Full sample sets remain on the research disk; compact evidence is archived in Git.
 
-## Extension — four stages accepted, CFG 5 pending (30 November 2026)
+## Completed extension — 30 November 2026
 
 The separately [predeclared extension](extension-protocol.md) has completed all
 90,000 primary images: three independent 10,000-image repeats per method at CFG 3.
-The CFG 1 exploratory check is accepted; CFG 5 remains pending. The first generation
+Both paired CFG 1/5 exploratory checks are accepted, adding 12,000 images.
+The extension has 102,000 unique benchmark outputs; including the original
+study, the project has 172,384. Recovery copies are not extra independent images. The first generation
 was preserved across a controller-only editable-metadata mismatch and audited
 into a new attempt before FID; see [decision 002](decisions/002-editable-environment-and-generation-recovery.md).
 
@@ -40,31 +42,42 @@ are descriptive statistics across three repeats, not confidence intervals.
 | Euler-25 | 7.670316 ± 0.008816 [7.664025, 7.680393] | 65.169 ± 0.160 [65.075, 65.353] | 3.98153 ± 0.01864 [3.96805, 4.00280] | 1.266416 ± 0.007910 [1.257452, 1.272415] |
 | AB2-25 | 6.647999 ± 0.015873 [6.630062, 6.660230] | 65.633 ± 0.420 [65.150, 65.917] | 3.95342 ± 0.01235 [3.93973, 3.96372] | 1.097618 ± 0.005580 [1.091686, 1.102763] |
 
-[Audited primary measurements, figures, paired grids and recovery evidence](experiment-artifacts/extension-20261130-primary-complete/README.md)
-are published as a cumulative snapshot explicitly pending the two guidance checks.
+[Complete audited measurements, figures, paired grids and recovery evidence](experiment-artifacts/extension-20261130-complete/README.md)
+are published in a final archive. All ten generation/FID workers exited cleanly,
+with healthy subsequent CUDA checks; the controller exited with return code 0.
 Earlier snapshots remain unchanged. Different sample counts and noise cohorts
 prevent attributing the change from the earlier 5,000-image results to count
 alone. Raw FID across counts is not model improvement; the model is unchanged.
 
-### Exploratory guidance — CFG 1 accepted, CFG 5 pending
+### Exploratory paired guidance checks
 
-One balanced 2,000-image set per method, seed 20361106. These rows have their
-own same-CFG reference and never enter the three primary repeat statistics.
+One balanced 2,000-image set per method and condition, seed 20361106. These
+rows use their own same-CFG references and never enter the primary statistics.
+Saved noise seeds and labels match exactly across CFG 1 and 5; generation
+settings differ only in CFG.
 
 | CFG | Method | Sampler ms/image | Speedup | FID | FID/reference |
 |---|---|---:|---:|---:|---:|
 | 1 | Heun-50 | 256.779 | 1.000x | 44.33575 | 1.00000 |
 | 1 | Euler-25 | 65.059 | 3.947x | 50.19974 | 1.13226 |
 | 1 | AB2-25 | 64.836 | 3.960x | 47.53667 | 1.07220 |
+| 5 | Heun-50 | 273.642 | 1.000x | 20.32416 | 1.00000 |
+| 5 | Euler-25 | 69.349 | 3.946x | 21.89307 | 1.07719 |
+| 5 | AB2-25 | 69.902 | 3.915x | 21.03354 | 1.03490 |
 
-AB2 meets the observed target in this single CFG 1 check (ratio 1.072197188,
-speedup 3.960446899x); Euler misses its quality limit (ratio 1.132263275).
-There is no repeat SD for either guidance condition. This does not establish
-guidance-wide robustness or an optimal CFG. The pending CFG 5 run has identical
-noise seeds/labels and settings except for CFG; both saved pair inventories
-and manifest controls were compared directly.
+AB2 meets the observed target in both single-repeat checks: ratios 1.072197188
+and 1.034903405, with speedups 3.960446899x and 3.914635021x. Euler misses at
+CFG 1 (ratio 1.132263275), but meets the target at CFG 5 (1.077194440).
+There is no repeat SD for guidance. These limited checks do not establish
+guidance-wide robustness, an optimal CFG, or a causal explanation for latency
+differences between conditions. Report the absolute timings and same-condition
+speedups separately.
 
-[Four-stage cumulative evidence snapshot](experiment-artifacts/extension-20261130-cfg1-complete/README.md).
+The bounded proposal study and this predeclared extension are complete.
+AB2's consistent advantage over equal-cost Euler makes the research question
+reasonable, while the primary threshold miss limits the stronger quality claim.
+Official large-sample evaluation, another checkpoint/model and stronger
+uncertainty estimation would be further research, not completed experiments.
 
 ## Held-out evidence — 29 November 2026
 
@@ -95,7 +108,7 @@ Measured implementation: commit `141220bd9e38c0bbe4437793105bf89d62d07169`. Its 
 
 ## Controlled setup
 
-Checkpoint SHA-256: `4ebcf24698748548d13bef1b4c3b26c72c6ec2bc633002b3f558697920cb2695`. Official JiT-B/16, ImageNet-256, first EMA; RTX 5080; Python 3.14.4; PyTorch 2.14.1+cu130; bf16; batch 4; CFG 3.0; interval (0.1,1.0); t_eps=0.05; no training, compilation or TF32. Labels, initial noise and settings are paired within each comparison. Validation and final noise ranges are disjoint.
+Checkpoint SHA-256: `4ebcf24698748548d13bef1b4c3b26c72c6ec2bc633002b3f558697920cb2695`. Official JiT-B/16, ImageNet-256, first EMA; RTX 5080; Python 3.14.4; PyTorch 2.14.1+cu130; bf16; batch 4; CFG 3.0 for primary evaluations (CFG 1/5 in the exploratory checks); interval (0.1,1.0); t_eps=0.05; no training, compilation or TF32. Labels, initial noise and settings are paired within each comparison. Validation and final noise ranges are disjoint.
 
 Timing is synchronized sampler time with initial noise and labels already on GPU. It excludes model loading, RNG, transfers, warm-up, call-count checks, saving, metrics and interpreter cleanup. Per-image times below are amortized batch times, not batch-1 latency. Seven randomized rounds follow two warm-ups. Full repetitions, IQRs and peak allocated memory are in each summary.csv and timings.json.
 

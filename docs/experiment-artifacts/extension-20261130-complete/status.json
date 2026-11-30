@@ -1,0 +1,14 @@
+{
+  "status": "complete",
+  "completed": [
+    "replication-1",
+    "replication-2",
+    "replication-3",
+    "guidance-paired-cfg1",
+    "guidance-paired-cfg5"
+  ],
+  "started": "2026-11-30T07:34:37.437581+00:00",
+  "stage": "guidance-paired-cfg5",
+  "phase": "complete",
+  "finished": "2026-11-30T10:40:43.389516+00:00"
+}

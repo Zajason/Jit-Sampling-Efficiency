@@ -165,3 +165,40 @@ CFG 5 generation is underway. The four-stage cumulative snapshot
 verified payload files; the primary summaries match the earlier primary-only
 snapshot exactly. Its measured figure and paired grid were visually inspected.
 The frozen exporter ran after CFG 5's timing rounds, during image generation.
+
+## Final exploratory condition and completed extension
+
+CFG 5, seed 20361106, 2,000 balanced images/configuration:
+
+| Method | Sampler ms/image | Speedup | FID | FID/reference | Observed combined target |
+|---|---:|---:|---:|---:|---|
+| Heun-50 | 273.642123 | 1.000000 | 20.324155113 | 1.000000000 | Reference |
+| Euler-25 | 69.349375 | 3.945848 | 21.893066876 | 1.077194440 | Meet |
+| AB2-25 | 69.902334 | 3.914635 | 21.033537333 | 1.034903405 | Meet |
+
+Generation/FID workers exited cleanly with healthy CUDA checks and matching
+environments. Supervised generation wall time was 906.257969502 seconds; FID
+was 20.994870465 seconds. These are not sampler latency. Euler passes the
+observed target in this condition; do not generalize its primary misses to
+all guidance settings. Both guidance comparisons have one repeat only.
+
+The controller finished at `2026-11-30T10:40:43.389516+00:00`, status complete,
+all five stages accepted, process return code 0. A direct final metadata check
+confirmed 102,000 benchmark outputs, all ten clean generation/FID exits and
+healthy subsequent probes, exact checkpoint/source pins, empty execution diffs
+and byte-identical guidance pair inventories. The current frozen worktree is
+clean. The first 30,000 outputs retain source `35f92e4`; all later generation
+retains `d74c8e8`. Recovery copies do not add outputs or repeats.
+
+Full export `docs/experiment-artifacts/extension-20261130-complete/` was made
+without `--allow-partial`; its 134 payload hashes passed independent checking.
+Primary summaries exactly match the primary-only snapshot. The full measured
+figure and CFG 5 paired grid were visually inspected. Earlier archives remain
+unchanged. The project total is 172,384 benchmark outputs including the
+original study; qualification/timing overhead is not counted as generation.
+
+The combined primary target is met by AB2 in two of three repeats, Euler in
+none. Both AB2 guidance checks pass, but they cannot establish broad robustness.
+The proposal study and requested extension are complete; further sample-size,
+model and uncertainty work would be a separate research scope. Final deck
+rendering and repository integration follow in separate publication batches.

@@ -28,8 +28,9 @@ of each frozen finalist. AB2-25 achieved 3.945×/3.937× sampler speedups with F
 ratios 1.0527/1.0523 versus Heun-50. Euler-25 missed the observed 10% FID limit
 in both repeats. There are 70,384 saved benchmark images across all phases;
 30,000 are from the new held-out runs. Read the linked evidence and limitations
-before interpreting these finite-sample results. All 43 tests pass, including
-explicit pretrained GPU regression checks; CI runs CPU checks only.
+before interpreting these finite-sample results. The original 43-test suite passed, including
+explicit pretrained GPU regression checks; the extended suite has 64 tests.
+CI runs CPU checks only.
 
 The pretrained network, guidance calculation, and Euler/Heun step functions come directly from the author-maintained [LTH14/JiT](https://github.com/LTH14/JiT) repository. A minimal upstream snapshot is pinned by commit and file hashes in `configs/upstream.json`; upstream files are never edited. This is the authors' PyTorch/GPU reimplementation; their original paper implementation used JAX/TPU.
 
@@ -176,7 +177,7 @@ The original project setup used analytic tests only. A pretrained 64-image
 pilot was completed on the RTX 5080 on 5 November 2026; see
 `docs/validation.md` for the distinction between those results and the setup
 tests. The 16-configuration uniform screen and four-configuration schedule
-validation also completed: [measured results and remaining work](docs/experiment-results.md).
+validation also completed: [measured results and limitations](docs/experiment-results.md).
 Both final evaluations subsequently completed using supervised GPU stages and
 independent CUDA health checks. Larger study results must be read from their completed run manifests; a saved
 dataset alone does not establish clean worker shutdown or completed FID.
@@ -207,20 +208,22 @@ benchmarks. See the dated research log for actual execution status.
 
 ### Larger-sample extension
 
-The original proposal study is complete. A separately predeclared follow-up
-adds three fresh 10,000-image repeats of the same finalists at CFG 3, and paired
-2,000-image exploratory checks at CFG 1 and 5 (102,000 new images planned).
-These are new evaluations; they do not replace the original results. The
-[extension protocol](docs/extension-protocol.md) records the questions, controls,
-noise blocks and limitations before execution.
+The original proposal study and the separately predeclared follow-up are
+complete. The extension generated 102,000 unique images on the RTX 5080:
+three fresh 10,000-image repeats per finalist at CFG 3, plus paired 2,000-image
+checks per method at CFG 1 and 5. All five stages passed dataset/FID audits,
+clean worker shutdown and subsequent CUDA-health checks. No training occurred.
+The [extension protocol](docs/extension-protocol.md) predates generation.
 
-All [three audited 10,000-image primary repeats](docs/experiment-artifacts/extension-20261130-primary-complete/README.md)
-are complete. AB2 achieves 3.9397x–3.9637x sampler speedup with observed
-FID/reference 1.10276, 1.09169 and 1.09841, meeting the frozen target in two of
-three repeats. Euler misses in all three. The [CFG 1 exploratory check](docs/experiment-artifacts/extension-20261130-cfg1-complete/README.md)
-is accepted: AB2 FID/reference 1.07220 at 3.9604x acceleration. CFG 5 remains
-pending. Preserve the primary target miss alongside the earlier 5,000-image evidence;
-do not compare raw FIDs across counts as model improvement.
+[Complete audited extension results](docs/experiment-artifacts/extension-20261130-complete/README.md)
+retain every outcome. AB2 achieves 3.9397x–3.9637x primary sampler speedup with
+FID/reference 1.10276, 1.09169 and 1.09841: the frozen target is met in **two
+of three** primary repeats, with a narrow miss in the first. Euler misses in
+all three. AB2 also meets the observed target in both single-repeat guidance
+checks (ratios 1.07220 and 1.03490); Euler passes at CFG 5 and misses at CFG 1.
+Guidance checks are exploratory and have no repeat SD. The quality margin and
+finite-sample bias prevent a population-level guarantee. Earlier results and
+partial snapshots remain preserved; cumulative snapshots are not new repeats.
 
 ```bash
 python scripts/run_extension.py --dry-run --output results/extension-NEW
@@ -235,7 +238,7 @@ Use `--allow-partial` on the exporter only for an explicitly pending snapshot.
 `--resume` reuses complete audited stages under identical source and environment;
 partial stages require a new attempt. New execution code passes all 64 tests,
 including the opt-in pretrained GPU checks. Follow the extension research log
-for measured progress; planned image counts are not completed results.
+for commands and measured completion records.
 
 Decision 002 documents the explicit `--import-generation STAGE=RUN` recovery
 path for fully completed, audited generation after a controller-only stop.
