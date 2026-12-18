@@ -1,0 +1,244 @@
+%% A0 landscape poster (tikzposter, as in the Overleaf poster gallery).
+%% Compile: pdflatex jit-sampling-efficiency-poster.tex
+%% Figures come from ../paper/figures (built by ../paper/make_figures.py).
+%% Every number is read from docs/experiment-artifacts.
+
+\documentclass[25pt, a0paper, landscape, margin=0mm, innermargin=14mm,
+               blockverticalspace=9mm, colspace=14mm, subcolspace=8mm]{tikzposter}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[scaled=0.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\graphicspath{{../paper/figures/}}
+
+\definecolor{navy}{HTML}{17324D}
+\definecolor{ink}{HTML}{1B2430}
+\definecolor{paper}{HTML}{FBFAF6}
+\definecolor{orange}{HTML}{B8460E}
+\definecolor{blue}{HTML}{1F5F9E}
+\definecolor{muted}{HTML}{566070}
+\definecolor{sand}{HTML}{EFE6DC}
+
+\usetheme{Default}
+\usecolorstyle{Default}
+\colorlet{backgroundcolor}{paper}
+\colorlet{framecolor}{paper}
+\colorlet{titlebgcolor}{navy}
+\colorlet{titlefgcolor}{white}
+\colorlet{blocktitlebgcolor}{navy}
+\colorlet{blocktitlefgcolor}{white}
+\colorlet{blockbodybgcolor}{white}
+\colorlet{blockbodyfgcolor}{ink}
+\colorlet{innerblocktitlebgcolor}{sand}
+\colorlet{innerblocktitlefgcolor}{ink}
+\colorlet{innerblockbodybgcolor}{white}
+\colorlet{innerblockbodyfgcolor}{ink}
+\colorlet{notebgcolor}{sand}
+\colorlet{notefgcolor}{ink}
+\colorlet{notefrcolor}{sand}
+
+\defineblockstyle{Plain}{
+  titlewidthscale=1, bodywidthscale=1, titleleft,
+  titleoffsetx=0pt, titleoffsety=0pt, bodyoffsetx=0pt, bodyoffsety=0pt,
+  bodyverticalshift=0pt, roundedcorners=0, linewidth=0pt,
+  titleinnersep=9mm, bodyinnersep=10mm
+}{
+  \ifBlockHasTitle
+    \draw[color=blocktitlebgcolor, fill=blocktitlebgcolor]
+      (blocktitle.south west) rectangle (blocktitle.north east);
+  \fi
+  \draw[color=blockbodybgcolor, fill=blockbodybgcolor]
+    (blockbody.south west) rectangle (blockbody.north east);
+}
+\useblockstyle{Plain}
+\usetitlestyle{Filled}
+
+\title{Accelerating Just Image Transformers Through Efficient Numerical Sampling}
+\author{Iason-Daniil Zakynthinos}
+\institute{School of ECE, National Technical University of Athens\enspace$\cdot$\enspace Advanced Topics in Artificial Intelligence, 2026--2027}
+
+\newcommand{\hl}[1]{{\color{orange}\bfseries #1}}
+\newcommand{\stat}[2]{{\begin{minipage}[t]{0.31\linewidth}\centering
+  {\fontsize{72}{80}\selectfont\bfseries\color{orange}#1}\\[3mm]{\small #2}\end{minipage}}}
+
+\tikzposterlatexaffectionproofoff
+\begin{document}
+
+\maketitle[width=0.96\paperwidth, linewidth=0pt, innersep=10mm, titletoblockverticalspace=12mm]
+
+\begin{columns}
+
+%% ================================================================ column 1
+\column{0.3}
+
+\block{The problem}{
+JiT (Li \& He, 2025) generates ImageNet images directly in pixels: a plain transformer
+predicts the clean image $\hat{x}$ from a noisy one. Sampling integrates an ODE from noise
+($t=0$) to image ($t=1$):
+\[
+\frac{dz}{dt}=v=\frac{\hat{x}(z,t)-z}{\max(1-t,\,0.05)} .
+\]
+With classifier-free guidance every velocity needs \textbf{two} network passes. The reference
+sampler, 50 Heun steps, costs \hl{198 passes per image}.
+
+\vspace{6mm}
+\textbf{Question.} Keeping the model, weights and guidance fixed, how much of that cost can a
+different solver or step schedule remove before image quality drops?
+}
+
+\block{Three ways to spend the same budget}{
+With step $h_n=t_{n+1}-t_n$ and velocities per step in brackets:
+
+\vspace{4mm}
+{\renewcommand{\arraystretch}{1.7}
+\begin{tabular}{@{}l l@{}}
+\textbf{\color{blue}Euler} (1) & $z_{n+1}=z_n+h_n v_n$\\
+\textbf{Heun} (2) & $z_{n+1}=z_n+\tfrac12 h_n(v_n+\tilde v)$\\
+\textbf{\color{orange}AB2} (1) & $z_{n+1}=z_n+h_n\left[(1+\tfrac{r_n}{2})v_n-\tfrac{r_n}{2}v_{n-1}\right]$\\
+\end{tabular}}
+
+\vspace{4mm}
+AB2 (Adams--Bashforth, $r_n=h_n/h_{n-1}$) is second order like Heun but costs one velocity
+per step, so at a fixed budget it takes \textbf{twice as many steps}.
+
+\vspace{6mm}
+\textbf{Hypotheses.}\enspace
+\textbf{H1}: reusing the velocity (AB2) beats Heun's fresh correction at equal cost.
+\textbf{H2}: a fixed uneven grid $t=u^p$ beats even spacing.
+\textbf{Target}, fixed in advance: $\geq 2\times$ faster with FID $\leq 1.10\times$ the reference.
+}
+
+\block{Controlled protocol}{
+Official JiT-B/16, ImageNet $256^2$, guidance 3.0 on $t\in(0.1,1)$, bf16, batch 4, one
+RTX 5080, no training. Euler and Heun call the official step code (bit-exact parity tests).
+Passes counted on the network; GPU-synchronised sampler time. Same noise and labels for every
+sampler, balanced classes, disjoint seeds per stage, official FID evaluator.
+
+\vspace{4mm}
+{\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l l r@{}}
+\toprule
+Stage & What & Images/config \\
+\midrule
+Screen & 16 configs, 10--100 passes & 2,000 \\
+Schedules & AB2-25, $p\in\{\tfrac12,1,2\}$ & 2,000 \\
+Held-out & frozen finalists, 2 repeats & 5,000 \\
+Extension & same finalists, 3 repeats & 10,000 \\
+Guidance & CFG 1 and 5, paired & 2,000 \\
+\bottomrule
+\end{tabular}}
+
+\vspace{4mm}
+Finalists \textbf{Heun-50, Euler-25, AB2-25} were frozen before any held-out image;
+\textbf{172,384} images in total.
+}
+
+
+%% ================================================================ column 2
+\column{0.37}
+
+\block{Screen: AB2 wins at every budget}{
+\begin{center}
+\includegraphics[width=0.82\linewidth]{frontier}
+\end{center}
+\vspace{2mm}
+2,000 images per configuration. Time is proportional to passes (1.34--1.40 ms per pass per
+image), so the speedups follow the pass counts. At 50 passes (about $4\times$ faster):
+AB2 \hl{19.56}, Euler 20.40, Heun 21.88; reference 19.22. At 10 passes: AB2 30.5, Euler 37.5,
+Heun 41.1. Heun spends half its budget on corrections and falls behind at low budgets.
+}
+
+\block{Held-out evaluation}{
+\begin{center}
+\begin{minipage}[c]{0.52\linewidth}
+{\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}l r r r@{}}
+\toprule
+ & Heun-50 & Euler-25 & AB2-25 \\
+\midrule
+F1 (5k) & 9.149 & 10.576 & \textbf{9.631} \\
+F2 (5k) & 9.136 & 10.654 & \textbf{9.614} \\
+R1 (10k) & 6.040 & 7.667 & \textbf{6.660} \\
+R2 (10k) & 6.095 & 7.664 & \textbf{6.654} \\
+R3 (10k) & 6.036 & 7.680 & \textbf{6.630} \\
+\midrule
+Speedup & $1\times$ & ${\approx}3.97\times$ & ${\approx}3.95\times$ \\
+\bottomrule
+\end{tabular}}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.46\linewidth}
+\includegraphics[width=\linewidth]{ratios}
+\end{minipage}
+\end{center}
+\vspace{4mm}
+\begin{center}
+\stat{3.95$\times$}{faster than Heun-50,\\ every repeat}\hfill
+\stat{4 / 5}{held-out repeats meet\\ FID $\leq 1.10\times$ reference}\hfill
+\stat{5 / 5}{repeats where AB2 beats\\ equal-cost Euler ($\approx$1 FID)}
+\end{center}
+\vspace{4mm}
+FID values are only comparable within a repeat. At 10,000 images AB2's ratio is
+$1.098\pm0.006$; R1 misses narrowly at 1.103. Euler misses the limit in all five repeats.
+}
+
+\block{References}{
+{\small
+[1] T.~Li, K.~He, ``Back to basics: Let denoising generative models denoise,'' CVPR 2026.\par
+[2] C.~Lu \emph{et al.}, ``DPM-Solver++,'' arXiv:2211.01095.\par
+[3] A.~Sabour \emph{et al.}, ``Align Your Steps,'' ICML 2024.\par
+[4] M.~J.~Chong, D.~Forsyth, ``Effectively unbiased FID,'' CVPR 2020.\par\vspace{3mm}
+Code and audited results: \texttt{github.com/Zajason/Jit-Sampling-Efficiency}}
+}
+
+%% ================================================================ column 3
+\column{0.33}
+
+\block{Same noise, different samplers}{
+\begin{center}
+\includegraphics[width=\linewidth]{samples}
+\end{center}
+\vspace{2mm}
+At about 20 passes Euler and Heun lose detail and contrast; AB2 keeps more structure.
+}
+
+\block{Other guidance scales}{
+{\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}l r r r@{}}
+\toprule
+Ratio to Heun-50 & CFG 1 & CFG 3$^\ast$ & CFG 5 \\
+\midrule
+Euler-25 & 1.132 & 1.266 & 1.077 \\
+AB2-25 & \textbf{1.072} & \textbf{1.098} & \textbf{1.035} \\
+\bottomrule
+\end{tabular}}
+
+\vspace{4mm}
+CFG 1 and 5: one paired 2,000-image check each. $^\ast$Mean of the three 10,000-image repeats. The solver ordering never flips.
+}
+
+\block{Why the schedules failed (H2 open)}{
+AB2 on $t=u^{2}$: 20.65, on $t=u^{0.5}$: 28.93, uniform: 19.44. Neither was a clean test:
+\begin{itemize}
+\item $p=\tfrac12$: the Euler start-up step is $0.2$ long, making AB2 \textbf{first order},
+and it skips guidance on $0.1$--$0.2$.
+\item $p=2$: 8 of 25 evaluations fall before guidance starts (uniform: 3).
+\end{itemize}
+}
+
+\block{Takeaways}{
+\begin{itemize}
+\item \textbf{Change the solver, not the schedule:} AB2-25 is $\approx\!4\times$ faster and
+always beats equal-cost Euler.
+\item \textbf{The 10\% target is met only at the margin;} the FID ratio grows with the
+number of images (1.02, 1.05, 1.10 at 2k, 5k, 10k).
+\item \textbf{Next:} 50,000-image FID, a grid point at $t=0.1$, DPM-Solver++(2M).
+\end{itemize}
+
+}
+
+\end{columns}
+
+\end{document}

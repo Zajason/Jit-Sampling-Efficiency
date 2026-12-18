@@ -1,0 +1,622 @@
+%% IEEE journal-style course paper, built on bare_jrnl.tex (IEEEtran.cls V1.8b).
+%% Compile: pdflatex jit-sampling-efficiency-paper.tex (twice).
+%% Every number in this paper is read from docs/experiment-artifacts/2026-11-05.
+
+\documentclass[journal]{IEEEtran}
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{url}
+\graphicspath{{figures/}}
+\interdisplaylinepenalty=2500
+
+\hyphenation{Adams Bash-forth time-step time-steps sam-pler sam-plers}
+
+\begin{document}
+
+\title{Accelerating Just Image Transformers\\ Through Efficient Numerical Sampling}
+
+\author{Iason-Daniil~Zakynthinos% <-this % stops a space
+\thanks{The author is with the School of Electrical and Computer Engineering,
+National Technical University of Athens, Greece. This paper is the course project
+for Advanced Topics in Artificial Intelligence, 2026--2027.}}
+
+\markboth{Advanced Topics in Artificial Intelligence, NTUA, 2026--2027}%
+{Zakynthinos: Accelerating JiT Through Efficient Numerical Sampling}
+
+\maketitle
+
+\begin{abstract}
+Just image Transformers (JiT) generate images directly in pixel space by predicting the
+clean image, but their reference sampler runs the network 198 times per guided image. This
+paper asks how much of that cost existing numerical methods can remove from a fixed,
+pretrained model without retraining. Using the public JiT-B/16 checkpoint on class-conditional
+ImageNet $256\times256$, I compare Euler, Heun and a variable-step second-order
+Adams--Bashforth (AB2) sampler at matched network budgets, count every network pass, and
+measure sampler time on one GPU. A 2,000-image screen shows AB2 with the lowest FID of the
+three at every budget from 10 to 100 passes. Finalists frozen before any held-out run were
+then evaluated on two 5,000-image and three 10,000-image balanced repeats. AB2 with 25 steps
+is 3.95 times faster than the 50-step Heun reference in every repeat and has lower FID than
+Euler at the same cost each time; its FID ratio to the reference is 1.052 at 5,000 images and
+$1.098\pm0.006$ at 10,000, meeting a predeclared 1.10 limit in four of five repeats. Euler
+misses that limit in all five. Two fixed timestep schedules did not help, and the analysis
+traces this to confounds with the guidance interval and the solver's start-up step.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Diffusion models, flow matching, numerical ODE solvers, sampling acceleration,
+image generation, vision transformers.
+\end{IEEEkeywords}
+
+\IEEEpeerreviewmaketitle
+
+\section{Introduction}
+\IEEEPARstart{D}{iffusion} and flow-matching models generate an image by integrating a
+learned differential equation from noise to data~\cite{ho2020ddpm,song2021sde,lipman2023flow,liu2023rectified}.
+Each integration step evaluates a large network, so sampling cost scales with the number of
+steps, and with classifier-free guidance~\cite{ho2022cfg} every step needs two evaluations.
+JiT~\cite{li2026jit} is a recent, deliberately simple design: a plain Vision Transformer that
+works on raw pixel patches and predicts the clean image directly, with no latent tokenizer.
+Its reference sampler is 50 steps of Heun's method with guidance, which costs 198 network
+passes per image.
+
+A large body of work reduces this cost for latent and pixel diffusion models with better
+solvers~\cite{karras2022edm,lu2022dpmsolver,lu2022dpmsolverpp,zhang2023deis,zhao2023unipc}
+and better timestep placement~\cite{sabour2024ays,chen2024gits}. Those gains are reported for
+noise- or velocity-predicting networks under particular schedules and guidance settings. JiT
+differs on all three: it predicts $x$, it derives its velocity by dividing by $1-t$ with a
+clamp, and it switches guidance on only inside an interval~\cite{kynkaanniemi2024interval}.
+Whether the usual gains transfer is an empirical question.
+
+This paper treats the sampler as the only independent variable. The model, weights,
+guidance scale and interval are held fixed, and I ask two questions:
+\begin{itemize}
+\item \textbf{H1 (solver).} Does a multistep method that reuses the previous velocity give a
+better quality--time trade-off than Heun's fresh correction at the same realized cost?
+\item \textbf{H2 (schedule).} Does a fixed nonuniform timestep grid beat uniform spacing for
+the same solver and budget?
+\end{itemize}
+The practical target, set before any run, is a configuration at least twice as fast as the
+reference with FID no more than 1.10 times the reference FID under the same protocol.
+
+The contributions are: (i)~a controlled comparison of Euler, Heun and AB2 on JiT-B/16 at
+nominal budgets of 10 to 100 passes, with passes counted on the network and time measured
+on the GPU; (ii)~held-out evaluation of frozen finalists on five independent repeats of
+5,000 and 10,000 images, plus paired checks at two other guidance scales; (iii)~a
+validation-only schedule ablation and an analysis of why it failed, which identifies two
+confounds; and (iv)~an open, hash-pinned harness whose Euler and Heun samplers reproduce the
+official sampler exactly. In total the study generated 172,384 images.
+
+\section{Background and Related Work}
+
+\subsection{JiT and its sampling equation}
+JiT~\cite{li2026jit} uses a linear interpolation $z_t = t\,x + (1-t)\,\epsilon$ between
+Gaussian noise $\epsilon$ at $t=0$ and an image $x$ at $t=1$. The network $f_\theta$
+predicts the clean image $\hat{x}=f_\theta(z_t,t,y)$ for class label $y$, and sampling
+integrates the ordinary differential equation (ODE)
+\begin{equation}
+\frac{dz}{dt} = v(z,t) = \frac{\hat{x}(z,t) - z}{\max(1-t,\ \varepsilon)},
+\label{eq:velocity}
+\end{equation}
+with $\varepsilon = 0.05$ in the official code. Guidance~\cite{ho2022cfg} combines the
+conditional and unconditional velocities,
+\begin{equation}
+v_g = v_u + w(t)\,(v_c - v_u), \quad
+w(t) = \begin{cases} 3.0 & 0.1 < t < 1,\\ 1 & \text{otherwise,} \end{cases}
+\label{eq:cfg}
+\end{equation}
+following the guidance-interval idea~\cite{kynkaanniemi2024interval}. The official code
+always evaluates both branches, so every guided velocity costs two network passes, even
+where $w=1$.
+
+\subsection{Faster samplers}
+Heun's second-order method became a standard diffusion sampler with EDM~\cite{karras2022edm}.
+DPM-Solver~\cite{lu2022dpmsolver} and DPM-Solver++~\cite{lu2022dpmsolverpp} use exponential
+integrators, and the multistep DPM-Solver++(2M) reuses the previous model output so that each
+step costs one evaluation. DEIS~\cite{zhang2023deis} and UniPC~\cite{zhao2023unipc} follow the
+same multistep idea. The textbook ancestor is the Adams--Bashforth family~\cite{hairer1993ode}.
+AB2 used here is the plain variable-step version applied to the velocity in
+\eqref{eq:velocity}, not an exponential integrator.
+
+\subsection{Timestep schedules}
+Align Your Steps~\cite{sabour2024ays} shows that the best step placement depends on the
+model, the data and the solver. GITS~\cite{chen2024gits} finds that sampling trajectories
+share a strong common shape, which supports fixed, model-level schedules over per-sample
+ones.
+
+\subsection{JiT-specific evidence}
+Cha \emph{et al.}~\cite{cha2026fds} report that JiT-B/16 reaches FID 4.15 with 50 Euler
+evaluations and 3.64 with 99 Heun evaluations on 50,000 images. I found no study of JiT
+below 50 evaluations, or one that separates the effect of the solver from that of the
+schedule.
+
+\subsection{Evaluation}
+FID~\cite{heusel2017fid} is biased upward at small sample sizes~\cite{chong2020fid}, so FID
+values are only comparable at equal sample counts. LPIPS~\cite{zhang2018lpips} measures how
+close two images are; here it measures agreement between paired samples, not quality.
+
+\section{Method}
+
+\subsection{Solvers}
+Let $t_0=0<t_1<\dots<t_N=1$ and $h_n = t_{n+1}-t_n$. All solvers call the official guided
+velocity \eqref{eq:cfg} unchanged.
+
+\emph{Euler} takes $z_{n+1} = z_n + h_n v_n$, one velocity per step.
+
+\emph{Heun} predicts $\tilde{z} = z_n + h_n v_n$, evaluates $\tilde{v}=v(\tilde{z},t_{n+1})$
+and corrects
+\begin{equation}
+z_{n+1} = z_n + \tfrac{1}{2}h_n\,(v_n + \tilde{v}).
+\end{equation}
+As in the official code, the final step is an Euler step, so $N$ Heun steps cost $2N-1$
+velocities.
+
+\emph{AB2} starts with one Euler step and then reuses the previous velocity. With
+$r_n = h_n/h_{n-1}$,
+\begin{equation}
+z_{n+1} = z_n + h_n\Big[\big(1+\tfrac{r_n}{2}\big)v_n - \tfrac{r_n}{2}\,v_{n-1}\Big],
+\label{eq:ab2}
+\end{equation}
+which reduces to $z_{n+1} = z_n + \tfrac{h}{2}(3v_n - v_{n-1})$ on a uniform grid. AB2 is
+second order at the cost of one velocity per step, so for a fixed budget it can take about
+twice as many steps as Heun.
+
+\subsection{Schedules}
+The uniform grid is $t_n = n/N$. The nonuniform grids are $t_n = (n/N)^p$: $p<1$
+concentrates steps near the image end ($t=1$) and $p>1$ near the noise end ($t=0$).
+
+\subsection{Cost accounting}
+I record four quantities separately: solver steps $N$, guided velocity evaluations, actual
+network forward calls per batch, and sample-equivalent passes per image. With guidance on,
+each velocity is two passes, so passes per image are $2N$ for Euler and AB2 and $2(2N-1)$
+for Heun. The reference, Heun with $N=50$, therefore costs 99 velocities and 198 passes. A
+forward hook on the network counts the actual calls once per configuration, outside the
+timed runs, and the run aborts if the count differs from the formula.
+
+\section{Experimental Setup}
+
+\subsection{Model and hardware}
+I use the official JiT-B/16 checkpoint for ImageNet $256\times256$ with its first exponential
+moving average (EMA) weights, loaded the same way as the official evaluator. The checkpoint's
+SHA-256 digest begins \texttt{4ebcf246}. Guidance is 3.0 on the interval $(0.1, 1)$, which is
+the official evaluation setting for this model, with bf16 autocast as in the official code.
+All runs use one NVIDIA RTX~5080 with PyTorch 2.14.1 and CUDA 13.0, batch size 4, and no
+compilation or TF32.
+
+\subsection{Implementation and verification}
+The official files from the JiT repository (revision \texttt{cbc743a}) are kept unmodified,
+and their SHA-256 hashes are checked before every run. The Euler and Heun samplers call the
+official step functions. Unit tests with a small analytic network confirm that both match
+the official \texttt{generate} function bit for bit at 1, 2, 25 and 50 steps, and that the
+counted forward calls equal the formulas above. AB2 is checked on test ODEs: it integrates a
+linear-in-time velocity exactly on a variable grid and shows second-order convergence on a
+smooth problem. An additional GPU check with the real checkpoint confirms exact parity for
+a short run. The 64 tests in the final suite pass.
+
+\subsection{Pairing and seeds}
+Image $i$ of a run uses noise from seed $s+i$, generated independently of batching, so every
+sampler sees exactly the same noise and labels. Labels follow a seeded permutation of the
+1,000 classes, so a 2,000-image run contains each class exactly twice. Every stage
+uses its own seed range, and the ranges do not overlap, except that the two guidance checks
+deliberately share one range so that their images are paired across guidance scales.
+
+\subsection{Timing}
+Timing covers only the sampler, with the initial noise and labels already on the GPU, and
+excludes loading, random number generation, transfers, saving and metrics. Each
+configuration gets two warm-up runs, then seven timed rounds in which the order of
+configurations is shuffled. I report the median batch time divided by four, so per-image
+times are amortized batch costs, not batch-1 latency.
+
+\subsection{Quality}
+FID uses the authors' fork of \texttt{torch-fidelity} (revision \texttt{bfe72b9}) with the
+official ImageNet reference statistics, whose hash is also pinned, and computes Inception
+Score (IS) in the same pass. Every compared set has the same size and class balance.
+
+\subsection{Protocol}
+The study runs in stages, each fixed before the next starts:
+\begin{enumerate}
+\item \emph{Pilot}: 64 paired images for six configurations, to check agreement and timing.
+\item \emph{Uniform screen}: 16 configurations at nominal budgets of 10, 20, 30, 50 and 100
+passes, 2,000 images each. Heun uses the nearest feasible budget at or below the target.
+\item \emph{Schedule validation}: the best 50-pass solver from the screen with
+$p\in\{0.5,1,2\}$, 2,000 images each on separate validation seeds.
+\item \emph{Held-out evaluation}: the frozen finalists on two new 5,000-image seed sets.
+\item \emph{Extension}: a second, separately predeclared protocol, written after stage~4 and
+before any of its images were generated. It repeats the same finalists on three new
+10,000-image sets and adds one paired 2,000-image check each at guidance 1 and 5.
+\end{enumerate}
+The finalists were selected by a rule written before the screen: the fastest configuration
+with screening FID within 1.10 times the reference, plus the schedule-validation winner.
+This selected Heun-50, Euler-25 and AB2-25, and the choice was saved before any held-out image
+was generated. No configuration, seed or threshold was changed after seeing held-out results.
+After stage~3 the GPU driver left processes in an uninterruptible kernel wait; stages~4 and~5
+ran after a reboot, with each worker's clean exit and the GPU's health checked after every
+stage.
+
+\section{Results}
+
+\subsection{Pilot agreement}
+Table~\ref{tab:pilot} measures how closely each sampler reproduces the reference image from
+the same noise. At about 100 passes, AB2-50 stays far closer to Heun-50 (LPIPS 0.055) than
+Heun-25 (0.191) or Euler-50 (0.177). At 50 passes AB2 again agrees more closely than Euler.
+This does not measure quality by itself, but it shows that AB2 tracks the reference
+trajectory more accurately at equal cost.
+
+\begin{table}[!t]
+\renewcommand{\arraystretch}{1.15}
+\caption{Pilot: Agreement With the Reference on 64 Paired Images}
+\label{tab:pilot}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Sampler & Passes & ms/image & Pixel RMSE & LPIPS \\
+\midrule
+Heun-50 (ref.) & 198 & 272.85 & 0 & 0 \\
+Heun-25  & 98  & 136.92 & 0.0741 & 0.191 \\
+Euler-50 & 100 & 139.92 & 0.0700 & 0.177 \\
+AB2-50   & 100 & 138.45 & \textbf{0.0313} & \textbf{0.055} \\
+Euler-25 & 50  & 69.77  & 0.1128 & 0.313 \\
+AB2-25   & 50  & 68.78  & \textbf{0.0916} & \textbf{0.244} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Uniform solver screen}
+Table~\ref{tab:screen} and Fig.~\ref{fig:frontier} give the main result. Three observations
+follow.
+
+\emph{AB2 has the lowest FID at every budget.} At 10 passes AB2 reaches 30.51, against 37.52
+for Euler and 41.07 for Heun; at 30 passes 21.73 against 23.49 and 23.15; at 50 passes 19.56
+against 20.40 and 21.88. At about 100 passes all three are within 0.24 of the reference, which is within the noise of a single 2,000-image estimate.
+
+\emph{Heun is the least efficient at low budgets.} Because its correction costs a second
+evaluation, Heun-13 takes 13 steps where AB2-25 takes 25 for the same 50 passes, and it is
+worse than both other solvers there. Heun only becomes competitive once the step count is
+large enough that the halved step count stops mattering.
+
+\emph{Time is proportional to passes.} Across all 16 configurations the measured time is
+1.34 to 1.40\,ms per pass per image, so solver arithmetic is negligible next to the network
+and the speedups follow the pass counts. Peak allocated memory is 0.57--0.58\,GiB for every
+configuration, so AB2's stored velocity costs no measurable memory.
+
+AB2-25 lies inside the target region of Fig.~\ref{fig:frontier}: 3.95 times faster than the
+reference with screening FID 1.017 times the reference value. Euler-25 also lies inside it,
+at 4.03 times faster and 1.061 times the reference FID.
+
+\begin{table}[!t]
+\renewcommand{\arraystretch}{1.1}
+\caption{Uniform Screen: 2,000 Balanced Images per Configuration, Same Seeds and Labels}
+\label{tab:screen}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Sampler & Passes & ms/image & Speedup & FID$\downarrow$ & IS$\uparrow$ \\
+\midrule
+Heun-50 (ref.) & 198 & 271.43 & 1.00$\times$ & 19.22 & 94.5 \\
+\midrule
+Euler-5  & 10 & 13.99 & 19.40$\times$ & 37.52 & 54.7 \\
+Heun-3   & 10 & 13.39 & 20.27$\times$ & 41.07 & 49.4 \\
+AB2-5    & 10 & 13.91 & 19.52$\times$ & \textbf{30.51} & 65.6 \\
+\midrule
+Euler-10 & 20 & 27.52 & 9.86$\times$ & 26.28 & 78.7 \\
+Heun-5   & 18 & 24.76 & 10.96$\times$ & 25.45 & 84.9 \\
+AB2-10   & 20 & 27.71 & 9.79$\times$ & \textbf{23.81} & 85.1 \\
+\midrule
+Euler-15 & 30 & 40.11 & 6.77$\times$ & 23.49 & 89.5 \\
+Heun-8   & 30 & 41.55 & 6.53$\times$ & 23.15 & 97.4 \\
+AB2-15   & 30 & 40.97 & 6.63$\times$ & \textbf{21.73} & 95.0 \\
+\midrule
+Euler-25 & 50 & 67.30 & 4.03$\times$ & 20.40 & 95.9 \\
+Heun-13  & 50 & 68.27 & 3.98$\times$ & 21.88 & 95.9 \\
+AB2-25   & 50 & 68.67 & 3.95$\times$ & \textbf{19.56} & 99.6 \\
+\midrule
+Euler-50 & 100 & 135.46 & 2.00$\times$ & 19.39 & 97.5 \\
+Heun-25  & 98  & 134.21 & 2.02$\times$ & 19.46 & 99.6 \\
+AB2-50   & 100 & 139.07 & 1.95$\times$ & \textbf{19.29} & 95.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{frontier}
+\caption{Screening FID against measured sampler time for the uniform screen. The shaded
+box is the target: at most half the reference time and FID at most 1.10 times the
+reference. AB2 is lowest at every budget.}
+\label{fig:frontier}
+\end{figure}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{samples}
+\caption{Paired samples from the uniform screen, generated from the same noise and label in
+each row. At about 20 passes Euler and Heun lose detail and contrast, while AB2 keeps more
+structure. At 50 passes AB2-25 is the closest to the reference, although the composition can
+still differ.}
+\label{fig:samples}
+\end{figure*}
+
+\subsection{Qualitative comparison}
+Fig.~\ref{fig:samples} shows paired samples. At low budgets all samplers blur and lose
+contrast, which is the familiar effect of large steps averaging over the clean-image
+prediction. AB2 retains noticeably more structure at 20 passes. At 50 passes the samplers can
+still produce a different composition from the reference for the same noise, so paired
+distance overstates how much image quality is lost.
+
+\subsection{Schedule validation}
+Table~\ref{tab:schedule} fixes AB2 at 25 steps and changes only the grid, on separate
+validation seeds. Uniform spacing is best (FID 19.44). Concentrating steps at the noise end
+($p=2$) costs 1.21 FID points, and concentrating them at the image end ($p=0.5$) costs 9.49.
+Timing is unchanged, as expected for equal pass counts. The reference scores 19.29 on these
+seeds against 19.22 on the screen seeds, which gives a rough sense of seed-to-seed variation
+at this sample size. Interestingly, $p=2$ stays closer to the reference image in pixel RMSE
+(0.084 against 0.091) while having worse FID, a reminder that paired agreement and
+distribution quality are different things.
+
+\begin{table}[!t]
+\renewcommand{\arraystretch}{1.15}
+\caption{Schedule Validation: AB2 With 25 Steps (50 Passes), 2,000 Images on Separate Seeds}
+\label{tab:schedule}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Grid & ms/image & Pixel RMSE & FID$\downarrow$ & IS$\uparrow$ \\
+\midrule
+Heun-50 reference & 268.65 & 0 & 19.29 & 96.2 \\
+AB2, uniform ($p=1$) & 67.62 & 0.0908 & \textbf{19.44} & 100.1 \\
+AB2, $t=u^{2}$ & 67.80 & 0.0836 & 20.65 & 92.7 \\
+AB2, $t=u^{0.5}$ & 68.40 & 0.1752 & 28.93 & 77.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Held-out evaluation}
+Table~\ref{tab:heldout} reports the two 5,000-image repeats and the three 10,000-image repeats,
+and Fig.~\ref{fig:ratios} shows each repeat's FID ratio to its own reference. Three results
+hold in every repeat. First, both cheap samplers stay 3.94 to 4.00 times faster than the
+reference, as the pass counts predict. Second, AB2 has lower FID than Euler at the same cost:
+by 0.95 and 1.04 points at 5,000 images and by 1.01 to 1.05 points at 10,000. Third, Euler
+misses the 1.10 limit every time, with ratios of 1.16--1.17 and 1.26--1.27.
+
+AB2 meets the limit in both 5,000-image repeats (ratios 1.053 and 1.052) and in two of the
+three 10,000-image repeats (1.092 and 1.098). The first 10,000-image repeat misses it narrowly,
+at 1.103. Across the three 10,000-image repeats the ratio is $1.098\pm0.006$ (mean and sample
+standard deviation), so the observed result sits on the limit rather than clearly inside it.
+
+\begin{table}[!t]
+\renewcommand{\arraystretch}{1.12}
+\caption{Held-Out Evaluation of the Frozen Finalists at Guidance 3}
+\label{tab:heldout}
+\centering
+\footnotesize
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Repeat & Sampler & ms/image & Speedup & FID$\downarrow$ & Ratio \\
+\midrule
+F1, 5k & Heun-50  & 264.49 & 1.00$\times$ & 9.149 & 1.000 \\
+       & Euler-25 & 66.94  & 3.95$\times$ & 10.576 & 1.156 \\
+       & AB2-25   & 67.04  & 3.95$\times$ & \textbf{9.631} & \textbf{1.053} \\
+\midrule
+F2, 5k & Heun-50  & 255.85 & 1.00$\times$ & 9.136 & 1.000 \\
+       & Euler-25 & 64.94  & 3.94$\times$ & 10.654 & 1.166 \\
+       & AB2-25   & 64.99  & 3.94$\times$ & \textbf{9.614} & \textbf{1.052} \\
+\midrule
+R1, 10k & Heun-50  & 259.70 & 1.00$\times$ & 6.040 & 1.000 \\
+        & Euler-25 & 65.35  & 3.97$\times$ & 7.667 & 1.269 \\
+        & AB2-25   & 65.92  & 3.94$\times$ & \textbf{6.660} & 1.103 \\
+\midrule
+R2, 10k & Heun-50  & 260.48 & 1.00$\times$ & 6.095 & 1.000 \\
+        & Euler-25 & 65.08  & 4.00$\times$ & 7.664 & 1.257 \\
+        & AB2-25   & 65.83  & 3.96$\times$ & \textbf{6.654} & \textbf{1.092} \\
+\midrule
+R3, 10k & Heun-50  & 258.24 & 1.00$\times$ & 6.036 & 1.000 \\
+        & Euler-25 & 65.08  & 3.97$\times$ & 7.680 & 1.272 \\
+        & AB2-25   & 65.15  & 3.96$\times$ & \textbf{6.630} & \textbf{1.098} \\
+\bottomrule
+\end{tabular}
+\\[3pt]
+\parbox{\columnwidth}{\footnotesize Ratio is FID divided by the same repeat's Heun-50 FID;
+bold ratios meet the 1.10 limit. FID is only comparable within a row group, since each
+image count has a different finite-sample bias.}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{ratios}
+\caption{FID ratio to the same-repeat reference for the two 50-pass samplers, from the
+2,000-image screen to the 5,000-image (F1, F2) and 10,000-image (R1--R3) held-out repeats.
+Both ratios grow with the number of images; AB2 stays at or below the 1.10 target in four of
+the five held-out repeats, Euler in none.}
+\label{fig:ratios}
+\end{figure}
+
+\subsection{Guidance checks}
+Table~\ref{tab:cfg} repeats the comparison once at guidance 1 and once at guidance 5, with
+the same noise and labels in both. Each condition has its own Heun-50 reference. AB2 meets
+the target in both (ratios 1.072 and 1.035), and Euler meets it only at guidance 5 (1.077,
+against 1.132 at guidance 1). The cheap samplers lose the most quality, relative to the
+reference, without guidance. These are single 2,000-image checks, so they show that the
+ordering of the solvers did not flip, not that the result holds at every guidance scale.
+
+\begin{table}[!t]
+\renewcommand{\arraystretch}{1.12}
+\caption{Paired Guidance Checks: 2,000 Images, One Repeat Each}
+\label{tab:cfg}
+\centering
+\footnotesize
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+CFG & Sampler & ms/image & Speedup & FID$\downarrow$ & Ratio \\
+\midrule
+1 & Heun-50  & 256.78 & 1.00$\times$ & 44.34 & 1.000 \\
+  & Euler-25 & 65.06  & 3.95$\times$ & 50.20 & 1.132 \\
+  & AB2-25   & 64.84  & 3.96$\times$ & \textbf{47.54} & \textbf{1.072} \\
+\midrule
+5 & Heun-50  & 273.64 & 1.00$\times$ & 20.32 & 1.000 \\
+  & Euler-25 & 69.35  & 3.95$\times$ & 21.89 & \textbf{1.077} \\
+  & AB2-25   & 69.90  & 3.92$\times$ & \textbf{21.03} & \textbf{1.035} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+
+\subsection{H1: reusing the velocity pays off}
+The evidence supports H1 at every stage, from the screen to the 10,000-image repeats. At a fixed budget the choice is between more steps (Euler, AB2) and
+more accurate steps (Heun). AB2 gets both: second-order accuracy with one evaluation per
+step. The data show that this matters most when the budget is small. From 10 to 50 passes
+AB2 beats Heun by 1.4 to 10.6 FID points. At 100 passes the step size is already small and
+all methods converge to the reference. The pilot's paired agreement tells the same story with
+far less noise, because it compares images from identical noise rather than two finite
+samples of a distribution.
+
+\subsection{H2: the tested schedules were confounded}
+The schedule result is negative, but closer analysis shows that neither nonuniform grid was a
+clean test of step placement alone.
+
+\emph{Start-up step.} AB2 starts with an Euler step of size $h_0 = t_1$. On the $p=0.5$ grid
+with 25 steps, $h_0 = 0.2$, five times the uniform step. Because the local error of this one
+step is $O(h_0^2) = O(1/N)$, AB2 becomes first order on this grid. On a smooth test problem,
+doubling $N$ reduces the AB2 error by a factor of only 1.85 to 1.98 on the $p=0.5$ grid,
+against close to 4 on uniform and $p=2$ grids.
+
+\emph{Guidance interval.} Guidance is active only for $t>0.1$. On the $p=0.5$ grid the first
+step jumps from $t=0$ to $t=0.2$ using the unguided velocity at $t=0$, so the stretch from 0.1
+to 0.2 is never guided. On the $p=2$ grid, 8 of the 25 evaluations fall at $t\le0.1$, where
+guidance is off, against 3 of 25 on the uniform grid. The schedules therefore also change
+how much of the budget is spent with guidance on.
+
+H2 is thus unanswered rather than rejected. A fair test would keep a grid point at $t=0.1$,
+use a smaller or second-order start-up step, and try milder powers.
+
+\subsection{The target depends on the number of images}
+Fig.~\ref{fig:ratios} shows the most important caveat of the study. The same two samplers,
+compared with the same reference, look better and better as fewer images are used: AB2's
+ratio rises from 1.017 at 2,000 images to 1.052 at 5,000 and 1.098 at 10,000, and Euler's from
+1.061 to 1.16 and 1.27. Small-sample FID is biased upward~\cite{chong2020fid}, and the bias is
+shared by all samplers, so it shrinks every ratio towards one. The absolute gaps grow too:
+AB2 trails the reference by 0.33 FID points at 2,000 images, 0.48 at 5,000 and 0.59 at
+10,000. A 2,000-image screen was therefore far too lenient to decide the 10\% target on its
+own, which is why the target is reported only from the held-out repeats.
+
+The trend also means that the 10,000-image result is not the last word. The official JiT
+evaluation uses 50,000 images~\cite{li2026jit}, where the ratio may rise further; this was not
+tested. At the measured speeds one such run of the three finalists would take about 5.7 GPU
+hours. What is robust across all counts is the ordering: AB2 beats Euler at equal cost in
+every repeat, by about one FID point on the held-out sets.
+
+\subsection{Limitations}
+The held-out repeats use at most 10,000 images, not the official 50,000, and three repeats
+give only a descriptive spread, not a confidence interval. The screen and schedule
+validation used one seed set each, so screening differences below about 0.2 FID should not be
+trusted. The guidance checks have one repeat each. The study covers one checkpoint and one
+batch size, and uses FID and IS only. Times are amortized batch-4 costs on one consumer GPU.
+AB2 is the plain velocity-space method, not DPM-Solver++(2M) in its exponential-integrator
+form, which may perform differently.
+
+\section{Conclusion}
+For a pretrained JiT-B/16, the cheapest useful speedup is a change of solver, not of
+schedule. Replacing the 50-step Heun reference with 25 steps of variable-step
+Adams--Bashforth cuts measured sampler time by a factor of about 3.95. In held-out
+evaluation its FID is about 5\% above the reference at 5,000 images and within about 10\% at
+10,000, meeting the predeclared limit in four of five repeats, and it beats equal-cost Euler
+in every repeat and at every guidance scale tested. The 2$\times$ speed target is met
+comfortably; the 10\% quality target is met only at the margin, and the ratio grows with the
+number of images. The two fixed schedules tested did not help, but they were confounded by
+AB2's start-up step and by the guidance interval, so the schedule question remains open.
+Natural next steps are a 50,000-image evaluation of the finalists, a schedule ablation that
+keeps a grid point at the guidance boundary, and a comparison with DPM-Solver++(2M).
+
+\section*{Reproducibility}
+{\sloppy
+The code, configurations, run manifests, timing repetitions, paired seeds and labels, and FID
+reports are archived in the project repository under \path{docs/experiment-artifacts/}.
+The script \path{docs/paper/make_figures.py} regenerates all three figures from those files.\par}
+
+\begin{thebibliography}{99}
+
+\bibitem{li2026jit}
+T.~Li and K.~He, ``Back to basics: Let denoising generative models denoise,'' in
+\emph{Proc. CVPR}, 2026, arXiv:2511.13720.
+
+\bibitem{ho2020ddpm}
+J.~Ho, A.~Jain, and P.~Abbeel, ``Denoising diffusion probabilistic models,'' in
+\emph{Proc. NeurIPS}, 2020.
+
+\bibitem{song2021sde}
+Y.~Song \emph{et al.}, ``Score-based generative modeling through stochastic differential
+equations,'' in \emph{Proc. ICLR}, 2021.
+
+\bibitem{lipman2023flow}
+Y.~Lipman, R.~T.~Q. Chen, H.~Ben-Hamu, M.~Nickel, and M.~Le, ``Flow matching for generative
+modeling,'' in \emph{Proc. ICLR}, 2023.
+
+\bibitem{liu2023rectified}
+X.~Liu, C.~Gong, and Q.~Liu, ``Flow straight and fast: Learning to generate and transfer data
+with rectified flow,'' in \emph{Proc. ICLR}, 2023.
+
+\bibitem{ho2022cfg}
+J.~Ho and T.~Salimans, ``Classifier-free diffusion guidance,'' arXiv:2207.12598, 2022.
+
+\bibitem{karras2022edm}
+T.~Karras, M.~Aittala, T.~Aila, and S.~Laine, ``Elucidating the design space of
+diffusion-based generative models,'' in \emph{Proc. NeurIPS}, 2022.
+
+\bibitem{lu2022dpmsolver}
+C.~Lu \emph{et al.}, ``DPM-Solver: A fast ODE solver for diffusion probabilistic model
+sampling in around 10 steps,'' in \emph{Proc. NeurIPS}, 2022.
+
+\bibitem{lu2022dpmsolverpp}
+C.~Lu \emph{et al.}, ``DPM-Solver++: Fast solver for guided sampling of diffusion
+probabilistic models,'' \emph{Machine Intelligence Research}, 2025, arXiv:2211.01095.
+
+\bibitem{zhang2023deis}
+Q.~Zhang and Y.~Chen, ``Fast sampling of diffusion models with exponential integrator,'' in
+\emph{Proc. ICLR}, 2023.
+
+\bibitem{zhao2023unipc}
+W.~Zhao, L.~Bai, Y.~Rao, J.~Zhou, and J.~Lu, ``UniPC: A unified predictor-corrector framework
+for fast sampling of diffusion models,'' in \emph{Proc. NeurIPS}, 2023.
+
+\bibitem{sabour2024ays}
+A.~Sabour, S.~Fidler, and K.~Kreis, ``Align Your Steps: Optimizing sampling schedules in
+diffusion models,'' in \emph{Proc. ICML}, 2024.
+
+\bibitem{chen2024gits}
+D.~Chen \emph{et al.}, ``On the trajectory regularity of ODE-based diffusion sampling,'' in
+\emph{Proc. ICML}, 2024.
+
+\bibitem{kynkaanniemi2024interval}
+T.~Kynk\"a\"anniemi \emph{et al.}, ``Applying guidance in a limited interval improves sample
+and distribution quality in diffusion models,'' in \emph{Proc. NeurIPS}, 2024.
+
+\bibitem{hairer1993ode}
+E.~Hairer, S.~P. N{\o}rsett, and G.~Wanner, \emph{Solving Ordinary Differential Equations I:
+Nonstiff Problems}, 2nd~ed. Berlin, Germany: Springer, 1993.
+
+\bibitem{cha2026fds}
+Y.~Cha \emph{et al.}, ``Training-free refinement of flow matching with divergence-based
+sampling,'' arXiv:2604.04646, 2026.
+
+\bibitem{heusel2017fid}
+M.~Heusel, H.~Ramsauer, T.~Unterthiner, B.~Nessler, and S.~Hochreiter, ``GANs trained by a
+two time-scale update rule converge to a local Nash equilibrium,'' in \emph{Proc. NeurIPS},
+2017.
+
+\bibitem{chong2020fid}
+M.~J. Chong and D.~Forsyth, ``Effectively unbiased FID and Inception Score and where to find
+them,'' in \emph{Proc. CVPR}, 2020.
+
+\bibitem{zhang2018lpips}
+R.~Zhang, P.~Isola, A.~A. Efros, E.~Shechtman, and O.~Wang, ``The unreasonable effectiveness
+of deep features as a perceptual metric,'' in \emph{Proc. CVPR}, 2018.
+
+\end{thebibliography}
+
+\end{document}
