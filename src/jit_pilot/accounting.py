@@ -5,11 +5,18 @@ def positive_integer(value, name):
     return value
 
 
+METHODS = ('euler', 'heun', 'ab2', 'ab2h', 'dpmpp2m')
+
+
 def guided_evaluations(method, steps):
     positive_integer(steps, 'steps')
-    if method not in {'euler', 'heun', 'ab2'}:
+    if method not in METHODS:
         raise ValueError(f'Unknown method: {method}')
-    return 2 * steps - 1 if method == 'heun' else steps
+    if method == 'heun':
+        return 2 * steps - 1  # official: last step is Euler
+    if method == 'ab2h':
+        return steps + 1  # Heun start-up step, then one velocity per AB2 step
+    return steps
 
 
 def expected_network_passes(method, steps):
@@ -18,9 +25,13 @@ def expected_network_passes(method, steps):
 
 def steps_for_budget(method, budget):
     positive_integer(budget, 'budget')
-    if method not in {'euler', 'heun', 'ab2'} or budget < 2:
+    if method not in METHODS or budget < 2:
         raise ValueError('Unknown method or insufficient budget')
-    return (budget + 2) // 4 if method == 'heun' else budget // 2
+    if method == 'heun':
+        return (budget + 2) // 4
+    if method == 'ab2h':
+        return budget // 2 - 1
+    return budget // 2
 
 
 def accounting(method, steps, batch_size, samples):

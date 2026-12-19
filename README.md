@@ -247,3 +247,7 @@ path for fully completed, audited generation after a controller-only stop.
 It copies verified data into a new attempt, retains original failure/source
 records, requires unchanged generation code and dependencies, and computes FID
 afresh. This does not accept partial generation or overwrite a stopped attempt.
+
+## Follow-up: DPM-Solver++(2M) and schedule test
+
+The predeclared follow-up runs, the new `dpmpp2m` and `ab2h` methods, the anchored grids and the commands are described in [docs/followup-protocol.md](docs/followup-protocol.md).

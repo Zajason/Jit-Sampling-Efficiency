@@ -1,0 +1,52 @@
+{
+  "description": "Follow-up 1b (predeclared): DPM-Solver++(2M) and AB2 at 10 to 100 passes, 2,000 balanced images, screening evidence only",
+  "samples": 2000,
+  "seed": 20401106,
+  "batch_size": 4,
+  "warmup": 2,
+  "repeats": 7,
+  "precision": "bf16",
+  "cfg": 3.0,
+  "configurations": [
+    "heun_50",
+    "ab2_5",
+    "ab2_10",
+    "ab2_25",
+    "dpmpp2m_5",
+    "dpmpp2m_10",
+    "dpmpp2m_25",
+    "dpmpp2m_50"
+  ],
+  "additional_configurations": [
+    {
+      "name": "ab2_5",
+      "method": "ab2",
+      "steps": 5
+    },
+    {
+      "name": "ab2_10",
+      "method": "ab2",
+      "steps": 10
+    },
+    {
+      "name": "dpmpp2m_5",
+      "method": "dpmpp2m",
+      "steps": 5
+    },
+    {
+      "name": "dpmpp2m_10",
+      "method": "dpmpp2m",
+      "steps": 10
+    },
+    {
+      "name": "dpmpp2m_25",
+      "method": "dpmpp2m",
+      "steps": 25
+    },
+    {
+      "name": "dpmpp2m_50",
+      "method": "dpmpp2m",
+      "steps": 50
+    }
+  ]
+}
