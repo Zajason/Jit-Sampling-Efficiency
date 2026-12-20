@@ -1,0 +1,17 @@
+Qualified heun_50
+Qualified euler_25
+Qualified ab2_25
+Qualified dpmpp2m_25
+Qualified ab2_5
+Qualified ab2_10
+Qualified dpmpp2m_5
+Qualified dpmpp2m_10
+Qualified dpmpp2m_50
+Qualified ab2_25_p0.5_a0.1
+Qualified ab2_25_p2_a0.1
+Qualified ab2h_24
+Qualified ab2h_24_a0.1
+Qualified ab2h_24_p0.5_a0.1
+Qualified ab2h_24_p0.75_a0.1
+Qualified ab2h_24_p1.5_a0.1
+Qualified ab2h_24_p2_a0.1

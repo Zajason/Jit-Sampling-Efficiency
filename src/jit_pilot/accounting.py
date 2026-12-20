@@ -30,6 +30,8 @@ def steps_for_budget(method, budget):
     if method == 'heun':
         return (budget + 2) // 4
     if method == 'ab2h':
+        if budget < 4:
+            raise ValueError('Heun-start AB2 requires at least four passes')
         return budget // 2 - 1
     return budget // 2
 

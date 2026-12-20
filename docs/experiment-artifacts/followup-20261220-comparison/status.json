@@ -1,0 +1,9 @@
+{
+  "status": "running",
+  "completed": [
+    "comparison"
+  ],
+  "started": "2026-12-20T13:44:47.268598+00:00",
+  "stage": "budget-screen",
+  "phase": "generation"
+}

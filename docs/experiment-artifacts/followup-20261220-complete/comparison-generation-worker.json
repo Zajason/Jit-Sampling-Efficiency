@@ -1,0 +1,20 @@
+{
+  "command": [
+    "/mnt/research/jit-sampling/followup-frozen-20261220-001/.venv/bin/python",
+    "-m",
+    "jit_pilot.run",
+    "--config",
+    "/mnt/research/jit-sampling/results/followup-20261220-001/comparison.json",
+    "--checkpoint",
+    "/mnt/research/jit-sampling/checkpoints/jit-b-16.pth",
+    "--output",
+    "/mnt/research/jit-sampling/results/followup-20261220-001/comparison"
+  ],
+  "artifacts_complete": true,
+  "worker_exit": "clean",
+  "returncode": 0,
+  "gpu_health_after_stage": "healthy",
+  "pid": 247350,
+  "elapsed_seconds": 5753.492139292997,
+  "environment_match": true
+}

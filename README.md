@@ -250,4 +250,38 @@ afresh. This does not accept partial generation or overwrite a stopped attempt.
 
 ## Follow-up: DPM-Solver++(2M) and schedule test
 
+[December follow-up results](docs/followup-results.md): the main 10,000-image
+comparison, budget screen and schedule study are complete (106,000 new
+images). DPM++ FID is 8.588968
+versus AB2 6.640763 at the same 50-pass budget, so it does not meet its declared
+win rule or the quality-ratio target. AB2 meets the observed target in this
+repeat. The budget screen also favors AB2 at matched pass budgets; DPM++-50
+misses the 2x speed threshold at 1.97885x. These are separate single-cohort
+results for the specified JiT adaptation. No tested AB2h grid improves on
+uniform AB2h-24 by the predeclared 0.2 FID margin; all four powered grids are
+worse by more than that margin. No new finalist is selected.
+
+[Complete December evidence](docs/experiment-artifacts/followup-20261220-complete/README.md)
+contains all three audited stages, raw timing rounds, actual CUDA guidance
+profiles and clean worker/health receipts. Earlier snapshots remain preserved.
+
+
 The predeclared follow-up runs, the new `dpmpp2m` and `ab2h` methods, the anchored grids and the commands are described in [docs/followup-protocol.md](docs/followup-protocol.md).
+
+Execution uses the unchanged three configs (106,000 new images total) from a
+clean frozen checkout. [Execution review and limitations](docs/followup-execution-notes.md)
+record the accounting correction, fixed comparison rules and 86 passing tests
+including real pretrained GPU checks. Original results remain intact.
+
+```bash
+python scripts/run_followup.py --dry-run --output results/followup-NEW
+python scripts/run_followup.py --checkpoint checkpoints/jit-b-16.pth \
+  --output results/followup-NEW
+python scripts/export_followup.py --study results/followup-NEW \
+  --output docs/experiment-artifacts/followup-NEW
+```
+
+Use `--allow-partial` only for an explicitly pending evidence snapshot. The
+GPU qualification records actual grid nodes and guidance-on/off counts. It
+is not a generation-quality experiment; the three benchmark stages supply
+the measured FIDs and sampler times.

@@ -1,0 +1,184 @@
+heun_50: verified 198 network calls per batch (198 sample-equivalent passes per image)
+ab2_5: verified 10 network calls per batch (10 sample-equivalent passes per image)
+ab2_10: verified 20 network calls per batch (20 sample-equivalent passes per image)
+ab2_25: verified 50 network calls per batch (50 sample-equivalent passes per image)
+dpmpp2m_5: verified 10 network calls per batch (10 sample-equivalent passes per image)
+dpmpp2m_10: verified 20 network calls per batch (20 sample-equivalent passes per image)
+dpmpp2m_25: verified 50 network calls per batch (50 sample-equivalent passes per image)
+dpmpp2m_50: verified 100 network calls per batch (100 sample-equivalent passes per image)
+Timing round 1/7
+Timing round 2/7
+Timing round 3/7
+Timing round 4/7
+Timing round 5/7
+Timing round 6/7
+Timing round 7/7
+heun_50: saved 100/2000
+heun_50: saved 200/2000
+heun_50: saved 300/2000
+heun_50: saved 400/2000
+heun_50: saved 500/2000
+heun_50: saved 600/2000
+heun_50: saved 700/2000
+heun_50: saved 800/2000
+heun_50: saved 900/2000
+heun_50: saved 1000/2000
+heun_50: saved 1100/2000
+heun_50: saved 1200/2000
+heun_50: saved 1300/2000
+heun_50: saved 1400/2000
+heun_50: saved 1500/2000
+heun_50: saved 1600/2000
+heun_50: saved 1700/2000
+heun_50: saved 1800/2000
+heun_50: saved 1900/2000
+heun_50: saved 2000/2000
+Saved 2000 images: heun_50
+ab2_5: saved 100/2000
+ab2_5: saved 200/2000
+ab2_5: saved 300/2000
+ab2_5: saved 400/2000
+ab2_5: saved 500/2000
+ab2_5: saved 600/2000
+ab2_5: saved 700/2000
+ab2_5: saved 800/2000
+ab2_5: saved 900/2000
+ab2_5: saved 1000/2000
+ab2_5: saved 1100/2000
+ab2_5: saved 1200/2000
+ab2_5: saved 1300/2000
+ab2_5: saved 1400/2000
+ab2_5: saved 1500/2000
+ab2_5: saved 1600/2000
+ab2_5: saved 1700/2000
+ab2_5: saved 1800/2000
+ab2_5: saved 1900/2000
+ab2_5: saved 2000/2000
+Saved 2000 images: ab2_5
+ab2_10: saved 100/2000
+ab2_10: saved 200/2000
+ab2_10: saved 300/2000
+ab2_10: saved 400/2000
+ab2_10: saved 500/2000
+ab2_10: saved 600/2000
+ab2_10: saved 700/2000
+ab2_10: saved 800/2000
+ab2_10: saved 900/2000
+ab2_10: saved 1000/2000
+ab2_10: saved 1100/2000
+ab2_10: saved 1200/2000
+ab2_10: saved 1300/2000
+ab2_10: saved 1400/2000
+ab2_10: saved 1500/2000
+ab2_10: saved 1600/2000
+ab2_10: saved 1700/2000
+ab2_10: saved 1800/2000
+ab2_10: saved 1900/2000
+ab2_10: saved 2000/2000
+Saved 2000 images: ab2_10
+ab2_25: saved 100/2000
+ab2_25: saved 200/2000
+ab2_25: saved 300/2000
+ab2_25: saved 400/2000
+ab2_25: saved 500/2000
+ab2_25: saved 600/2000
+ab2_25: saved 700/2000
+ab2_25: saved 800/2000
+ab2_25: saved 900/2000
+ab2_25: saved 1000/2000
+ab2_25: saved 1100/2000
+ab2_25: saved 1200/2000
+ab2_25: saved 1300/2000
+ab2_25: saved 1400/2000
+ab2_25: saved 1500/2000
+ab2_25: saved 1600/2000
+ab2_25: saved 1700/2000
+ab2_25: saved 1800/2000
+ab2_25: saved 1900/2000
+ab2_25: saved 2000/2000
+Saved 2000 images: ab2_25
+dpmpp2m_5: saved 100/2000
+dpmpp2m_5: saved 200/2000
+dpmpp2m_5: saved 300/2000
+dpmpp2m_5: saved 400/2000
+dpmpp2m_5: saved 500/2000
+dpmpp2m_5: saved 600/2000
+dpmpp2m_5: saved 700/2000
+dpmpp2m_5: saved 800/2000
+dpmpp2m_5: saved 900/2000
+dpmpp2m_5: saved 1000/2000
+dpmpp2m_5: saved 1100/2000
+dpmpp2m_5: saved 1200/2000
+dpmpp2m_5: saved 1300/2000
+dpmpp2m_5: saved 1400/2000
+dpmpp2m_5: saved 1500/2000
+dpmpp2m_5: saved 1600/2000
+dpmpp2m_5: saved 1700/2000
+dpmpp2m_5: saved 1800/2000
+dpmpp2m_5: saved 1900/2000
+dpmpp2m_5: saved 2000/2000
+Saved 2000 images: dpmpp2m_5
+dpmpp2m_10: saved 100/2000
+dpmpp2m_10: saved 200/2000
+dpmpp2m_10: saved 300/2000
+dpmpp2m_10: saved 400/2000
+dpmpp2m_10: saved 500/2000
+dpmpp2m_10: saved 600/2000
+dpmpp2m_10: saved 700/2000
+dpmpp2m_10: saved 800/2000
+dpmpp2m_10: saved 900/2000
+dpmpp2m_10: saved 1000/2000
+dpmpp2m_10: saved 1100/2000
+dpmpp2m_10: saved 1200/2000
+dpmpp2m_10: saved 1300/2000
+dpmpp2m_10: saved 1400/2000
+dpmpp2m_10: saved 1500/2000
+dpmpp2m_10: saved 1600/2000
+dpmpp2m_10: saved 1700/2000
+dpmpp2m_10: saved 1800/2000
+dpmpp2m_10: saved 1900/2000
+dpmpp2m_10: saved 2000/2000
+Saved 2000 images: dpmpp2m_10
+dpmpp2m_25: saved 100/2000
+dpmpp2m_25: saved 200/2000
+dpmpp2m_25: saved 300/2000
+dpmpp2m_25: saved 400/2000
+dpmpp2m_25: saved 500/2000
+dpmpp2m_25: saved 600/2000
+dpmpp2m_25: saved 700/2000
+dpmpp2m_25: saved 800/2000
+dpmpp2m_25: saved 900/2000
+dpmpp2m_25: saved 1000/2000
+dpmpp2m_25: saved 1100/2000
+dpmpp2m_25: saved 1200/2000
+dpmpp2m_25: saved 1300/2000
+dpmpp2m_25: saved 1400/2000
+dpmpp2m_25: saved 1500/2000
+dpmpp2m_25: saved 1600/2000
+dpmpp2m_25: saved 1700/2000
+dpmpp2m_25: saved 1800/2000
+dpmpp2m_25: saved 1900/2000
+dpmpp2m_25: saved 2000/2000
+Saved 2000 images: dpmpp2m_25
+dpmpp2m_50: saved 100/2000
+dpmpp2m_50: saved 200/2000
+dpmpp2m_50: saved 300/2000
+dpmpp2m_50: saved 400/2000
+dpmpp2m_50: saved 500/2000
+dpmpp2m_50: saved 600/2000
+dpmpp2m_50: saved 700/2000
+dpmpp2m_50: saved 800/2000
+dpmpp2m_50: saved 900/2000
+dpmpp2m_50: saved 1000/2000
+dpmpp2m_50: saved 1100/2000
+dpmpp2m_50: saved 1200/2000
+dpmpp2m_50: saved 1300/2000
+dpmpp2m_50: saved 1400/2000
+dpmpp2m_50: saved 1500/2000
+dpmpp2m_50: saved 1600/2000
+dpmpp2m_50: saved 1700/2000
+dpmpp2m_50: saved 1800/2000
+dpmpp2m_50: saved 1900/2000
+dpmpp2m_50: saved 2000/2000
+Saved 2000 images: dpmpp2m_50
+Completed: /mnt/research/jit-sampling/results/followup-20261220-001/budget-screen

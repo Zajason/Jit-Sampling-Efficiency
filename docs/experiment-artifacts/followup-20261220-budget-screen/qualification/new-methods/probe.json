@@ -1,0 +1,3130 @@
+{
+  "status": "complete",
+  "timed": false,
+  "benchmark_images": 0,
+  "note": "Actual pretrained CUDA smoke/count/grid checks; no FID, sampler timing or saved benchmark images.",
+  "checkpoint_sha256": "4ebcf24698748548d13bef1b4c3b26c72c6ec2bc633002b3f558697920cb2695",
+  "upstream": {
+    "repository": "https://github.com/LTH14/JiT",
+    "revision": "cbc743a2ada5e9762697da2c83f8c4f8379e8c17",
+    "files": {
+      "denoiser.py": "3649319428f758080828b164266284a75dcd73b53ce81827302be0824bca91a4",
+      "model_jit.py": "0293a23c01312317701c96704b85e7fe00b15d9261aa845731ea434103fd7563",
+      "util/model_util.py": "f4f35cc86a41b374d9e3654c8a2cddc12fbb11d41a28d24f05cf667c008b912e",
+      "main_jit.py": "00bf2423d4b28a66748a1d7695b392687e7fe32c032d61c47710f010740ce6c2",
+      "engine_jit.py": "f3ef5b5df80734a4033da7e613325f7be5ef187c582dba1ea59d169ce1fbb3ce",
+      "README.md": "1015d58695f22f3a3096549484413de87b76e9b9ae30e913fb15a34ccfcc12ef",
+      "LICENSE": "27658d5a15c520f7029fd1218696517e8d6b362c10d11c7e2a8e1977a0d7beb8",
+      "fid_stats/jit_in256_stats.npz": "412046720c0d496dc6d72a30eac3e22b9ef6ddac3501cce7f996674ad227ba4c"
+    }
+  },
+  "source": {
+    "sha256": "654ffb6134d4987e2e01a42a4e23a31ad3ee6e562d0cc41616c6b269accaef2a",
+    "files": {
+      "src/jit_pilot/__init__.py": "aed49dd168be78561b82473b99a9a5d4d550e46a7802d0640b3c463f59eb21da",
+      "src/jit_pilot/accounting.py": "97fadaf2e9bb1d17b87cd9193e142cf27b1774e718f837827a0d03f7e9a95a8a",
+      "src/jit_pilot/analysis.py": "e6587a0b471ff5c7a641d9a3b3276d289649b6626f230e28eb54aff834960b63",
+      "src/jit_pilot/audit.py": "25244e54dd20605b11f494a9205b96dd1972b4a65b707270948c9006be36147d",
+      "src/jit_pilot/config.py": "c4cc7e72f2fba0fcef774d0bf7f49c32f4367e8545bc5aba659119afbf4a0f79",
+      "src/jit_pilot/environment.py": "6a10ba7ad86a031340c08e4f0ecdd0e4c995694a0e5e61afd70a905f5a1c334e",
+      "src/jit_pilot/extension.py": "05c9a62c1dd72d9f7b990d183c806d1db009e32399c5f7870d96d9e38b314403",
+      "src/jit_pilot/fid.py": "83913a1196c5c5b19acdaffd27027ad9d0dfb146dff7ac4783e800f4bb2d7e0b",
+      "src/jit_pilot/followup.py": "be58aeaa4a365bfb5e90405cc015b8af49b9c15287625501fdef441b4b78176a",
+      "src/jit_pilot/followup_probe.py": "81fc5335f39e2f123b900c38184f1ca14d13885c076c02bededac3466135eece",
+      "src/jit_pilot/lifecycle.py": "03a6fcf01187110ae96a6d63ddf3bd797be7683b14b64faee0ada909b1776d78",
+      "src/jit_pilot/preflight.py": "33c956d17d9b47f6eef4c8b1455446c8146859d6f72c46a5c7a1e80f8952926c",
+      "src/jit_pilot/provenance.py": "901f82056ad74190d46b7ca7592984055ebb2117601905e68d049d02ffe7f0e8",
+      "src/jit_pilot/recovery.py": "5567eec2628ed615618488c3ade5736d7e3d0db2bcf7b13973514b616125eade",
+      "src/jit_pilot/run.py": "5ed1ed7183e0826dcbcbbc2f514aaa8f3eac8245bb8482854757446deca35b6e",
+      "src/jit_pilot/samplers.py": "fba5edc085fa3d0d390e15f36625ad4c38581854ab8c50946d0b8a11d551bb34",
+      "src/jit_pilot/schedules.py": "210fd193eaf8e931ceda23fa6f9877ff3298f619d1a53f97503c4e716d4df3b2",
+      "src/jit_pilot/upstream.py": "a0a220c034d40b89b238b631b8b16a82429be2d1384924ac13a636bc8891f199",
+      "scripts/archive_results.py": "c17084b05008ea6b58054c32284b2c365d132cb9914f717e748289767f00d05a",
+      "scripts/audit_run.py": "24c4bf9c0f1e049333139302b35d84f3dcf84d576685a027b912fe5b61e5705a",
+      "scripts/bootstrap_upstream.py": "67b18110a9a1a3238be8c30c41cc9a3a6020afbdc490efbc901837deeba543b6",
+      "scripts/capture_intermediates.py": "11a5cf95498b20518d8dcca3e0699649b459afa4adaf6d025935c7ce59520060",
+      "scripts/check_environment.py": "63b409a152ebcadd2a09189dbad147c333e6650efa0631d0782c616dd7e1b24d",
+      "scripts/export_extension.py": "1851a9bb11b500cd1372a439f61992ec4df0d3712c4baa38923260c2dc71823e",
+      "scripts/export_followup.py": "5171859d2aa72b25d3ebb692bf8e23387a4cca53d546d8bd06489fcae352a479",
+      "scripts/export_study.py": "bae2f42709548a3100fa7d097a532ab515d3c8aebd3ef9004215bb8a992d37ce",
+      "scripts/install_fid.py": "d30612abd1e8cb07cce6407be65e436b1ef468c47be48395d5d9f922d143b913",
+      "scripts/plan.py": "4bd4d387ba59812458c04bbe2678a96d81d3f6ed5fabf032a136b5ecf3d4b42c",
+      "scripts/run_extension.py": "90131ba924ab83f6299dea06a860689b5caff91fab15a5d38a5da2b5f9050181",
+      "scripts/run_followup.py": "a023a435f3169bc06c7f7d2e0be7579af5ee9224fa50560462a172035075822b",
+      "scripts/run_study.py": "e5470b55914f269785303d87c5cd5993817b13d1bb324f1a2cc7d91e85f22c93"
+    },
+    "git_revision": "966ced75e3812456bd5cf45b7f765c50e97ae2a8"
+  },
+  "environment": {
+    "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "packages": {
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.1+cu130",
+      "numpy": "2.5.4",
+      "Pillow": "13.0.0",
+      "einops": "0.8.2",
+      "torch-fidelity": "0.4.0b0"
+    },
+    "cuda": "13.0",
+    "installed_packages": [
+      "contourpy==1.4.0",
+      "cuda-bindings==13.4.4",
+      "cuda-pathfinder==1.8.4",
+      "cuda-toolkit==13.0.3.0",
+      "cycler==0.12.1",
+      "einops==0.8.2",
+      "filelock==4.2.4",
+      "fonttools==4.68.0",
+      "fsspec==2026.9.0",
+      "Jinja2==3.1.6",
+      "-e git+https://github.com/Zajason/Jit-Sampling-Efficiency@966ced75e3812456bd5cf45b7f765c50e97ae2a8#egg=jit_sampling_efficiency",
+      "kiwisolver==1.5.1",
+      "lpips==0.1.4",
+      "MarkupSafe==3.0.3",
+      "matplotlib==3.11.2",
+      "mpmath==1.3.0",
+      "networkx==3.7",
+      "numpy==2.5.4",
+      "nvidia-cublas==13.1.1.3",
+      "nvidia-cuda-cupti==13.0.85",
+      "nvidia-cuda-nvrtc==13.0.88",
+      "nvidia-cuda-runtime==13.0.96",
+      "nvidia-cudnn-cu13==9.24.0.43",
+      "nvidia-cufft==12.0.0.61",
+      "nvidia-cufile==1.15.1.6",
+      "nvidia-curand==10.4.0.35",
+      "nvidia-cusolver==12.0.4.66",
+      "nvidia-cusparse==12.6.3.3",
+      "nvidia-cusparselt-cu13==0.8.1",
+      "nvidia-nccl-cu13==2.30.7",
+      "nvidia-nvjitlink==13.4.92",
+      "nvidia-nvshmem-cu13==3.4.5",
+      "nvidia-nvtx==13.0.85",
+      "packaging==26.3",
+      "pillow==13.0.0",
+      "pyparsing==3.3.3",
+      "python-dateutil==4.0.0",
+      "scipy==1.18.1",
+      "setuptools==78.1.0",
+      "sympy==1.14.0",
+      "torch==2.14.1+cu130",
+      "torch_fidelity @ git+https://github.com/LTH14/torch-fidelity.git@bfe72b995473e4fee9351705d7b005f17442a4ca",
+      "torchvision==0.29.1+cu130",
+      "tqdm==4.70.1",
+      "triton==3.8.0",
+      "typing_extensions==4.16.0",
+      "tzdata==2026.6"
+    ],
+    "torch_num_threads": 8,
+    "torch_num_interop_threads": 16,
+    "runtime_controls": {
+      "OMP_NUM_THREADS": "8",
+      "MKL_NUM_THREADS": null,
+      "OPENBLAS_NUM_THREADS": null,
+      "CUDA_VISIBLE_DEVICES": null,
+      "NVIDIA_TF32_OVERRIDE": null,
+      "CUBLAS_WORKSPACE_CONFIG": null
+    },
+    "gpu": "NVIDIA GeForce RTX 5080",
+    "capability": [
+      12,
+      0
+    ],
+    "driver": "580.196.07"
+  },
+  "configurations": {
+    "heun_50": {
+      "configuration": {
+        "name": "heun_50",
+        "method": "heun",
+        "steps": 50,
+        "schedule_power": 1.0,
+        "anchor": 0.0
+      },
+      "grid_nodes": [
+        0.0,
+        0.019999999552965164,
+        0.03999999910593033,
+        0.05999999865889549,
+        0.07999999821186066,
+        0.09999999403953552,
+        0.11999999731779099,
+        0.14000000059604645,
+        0.1599999964237213,
+        0.17999999225139618,
+        0.19999998807907104,
+        0.2199999988079071,
+        0.23999999463558197,
+        0.25999999046325684,
+        0.2800000011920929,
+        0.29999998211860657,
+        0.3199999928474426,
+        0.3400000035762787,
+        0.35999998450279236,
+        0.3799999952316284,
+        0.3999999761581421,
+        0.41999998688697815,
+        0.4399999976158142,
+        0.4599999785423279,
+        0.47999998927116394,
+        0.5,
+        0.5199999809265137,
+        0.5400000214576721,
+        0.5600000023841858,
+        0.5799999833106995,
+        0.6000000238418579,
+        0.6200000047683716,
+        0.6399999856948853,
+        0.6600000262260437,
+        0.6800000071525574,
+        0.699999988079071,
+        0.7200000286102295,
+        0.7400000095367432,
+        0.7599999904632568,
+        0.7800000309944153,
+        0.800000011920929,
+        0.8199999928474426,
+        0.8400000333786011,
+        0.8600000143051147,
+        0.8799999952316284,
+        0.8999999761581421,
+        0.9200000166893005,
+        0.9399999976158142,
+        0.9599999785423279,
+        0.9800000190734863,
+        1.0
+      ],
+      "actual_forward_calls_per_batch": 198,
+      "guided_velocity_evaluations": 99,
+      "evaluations_at_or_below_guidance_lower": 11,
+      "guidance_active_evaluations": 88,
+      "evaluations": [
+        {
+          "time": 0.0,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.019999999552965164,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.019999999552965164,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.03999999910593033,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.03999999910593033,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.05999999865889549,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.05999999865889549,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.07999999821186066,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.07999999821186066,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.09999999403953552,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.09999999403953552,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.11999999731779099,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.11999999731779099,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.14000000059604645,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.14000000059604645,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.1599999964237213,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.1599999964237213,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.17999999225139618,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.17999999225139618,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.19999998807907104,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.19999998807907104,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.2199999988079071,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.2199999988079071,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.23999999463558197,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.23999999463558197,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.25999999046325684,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.25999999046325684,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.2800000011920929,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.2800000011920929,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.29999998211860657,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.29999998211860657,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.3199999928474426,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.3199999928474426,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.3400000035762787,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.3400000035762787,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.35999998450279236,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.35999998450279236,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.3799999952316284,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.3799999952316284,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.3999999761581421,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.3999999761581421,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.41999998688697815,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.41999998688697815,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.4399999976158142,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.4399999976158142,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.4599999785423279,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.4599999785423279,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.47999998927116394,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.47999998927116394,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5199999809265137,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5199999809265137,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5400000214576721,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5400000214576721,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5600000023841858,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5600000023841858,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5799999833106995,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5799999833106995,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6000000238418579,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6000000238418579,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6200000047683716,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6200000047683716,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6399999856948853,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6399999856948853,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6600000262260437,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6600000262260437,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6800000071525574,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6800000071525574,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.699999988079071,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.699999988079071,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.7200000286102295,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.7200000286102295,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.7400000095367432,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.7400000095367432,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.7599999904632568,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.7599999904632568,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.7800000309944153,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.7800000309944153,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.800000011920929,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.800000011920929,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8199999928474426,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8199999928474426,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8400000333786011,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8400000333786011,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8600000143051147,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8600000143051147,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8799999952316284,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8799999952316284,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8999999761581421,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8999999761581421,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9200000166893005,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9200000166893005,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9399999976158142,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9399999976158142,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9599999785423279,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9599999785423279,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9800000190734863,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9800000190734863,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        }
+      ],
+      "finite": true
+    },
+    "euler_25": {
+      "configuration": {
+        "name": "euler_25",
+        "method": "euler",
+        "steps": 25,
+        "schedule_power": 1.0,
+        "anchor": 0.0
+      },
+      "grid_nodes": [
+        0.0,
+        0.03999999910593033,
+        0.07999999821186066,
+        0.11999999731779099,
+        0.1599999964237213,
+        0.19999998807907104,
+        0.23999999463558197,
+        0.2800000011920929,
+        0.3199999928474426,
+        0.35999998450279236,
+        0.3999999761581421,
+        0.4399999976158142,
+        0.47999998927116394,
+        0.5199999809265137,
+        0.5600000023841858,
+        0.6000000238418579,
+        0.6399999856948853,
+        0.6800000071525574,
+        0.7200000286102295,
+        0.7599999904632568,
+        0.800000011920929,
+        0.8400000333786011,
+        0.8799999952316284,
+        0.9200000166893005,
+        0.9599999785423279,
+        1.0
+      ],
+      "actual_forward_calls_per_batch": 50,
+      "guided_velocity_evaluations": 25,
+      "evaluations_at_or_below_guidance_lower": 3,
+      "guidance_active_evaluations": 22,
+      "evaluations": [
+        {
+          "time": 0.0,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.03999999910593033,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.07999999821186066,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.11999999731779099,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.1599999964237213,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.19999998807907104,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.23999999463558197,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.2800000011920929,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.3199999928474426,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.35999998450279236,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.3999999761581421,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.4399999976158142,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.47999998927116394,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5199999809265137,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5600000023841858,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6000000238418579,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6399999856948853,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6800000071525574,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.7200000286102295,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.7599999904632568,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.800000011920929,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8400000333786011,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8799999952316284,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9200000166893005,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9599999785423279,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        }
+      ],
+      "finite": true
+    },
+    "ab2_25": {
+      "configuration": {
+        "name": "ab2_25",
+        "method": "ab2",
+        "steps": 25,
+        "schedule_power": 1.0,
+        "anchor": 0.0
+      },
+      "grid_nodes": [
+        0.0,
+        0.03999999910593033,
+        0.07999999821186066,
+        0.11999999731779099,
+        0.1599999964237213,
+        0.19999998807907104,
+        0.23999999463558197,
+        0.2800000011920929,
+        0.3199999928474426,
+        0.35999998450279236,
+        0.3999999761581421,
+        0.4399999976158142,
+        0.47999998927116394,
+        0.5199999809265137,
+        0.5600000023841858,
+        0.6000000238418579,
+        0.6399999856948853,
+        0.6800000071525574,
+        0.7200000286102295,
+        0.7599999904632568,
+        0.800000011920929,
+        0.8400000333786011,
+        0.8799999952316284,
+        0.9200000166893005,
+        0.9599999785423279,
+        1.0
+      ],
+      "actual_forward_calls_per_batch": 50,
+      "guided_velocity_evaluations": 25,
+      "evaluations_at_or_below_guidance_lower": 3,
+      "guidance_active_evaluations": 22,
+      "evaluations": [
+        {
+          "time": 0.0,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.03999999910593033,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.07999999821186066,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.11999999731779099,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.1599999964237213,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.19999998807907104,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.23999999463558197,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.2800000011920929,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.3199999928474426,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.35999998450279236,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.3999999761581421,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.4399999976158142,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.47999998927116394,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5199999809265137,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5600000023841858,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6000000238418579,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6399999856948853,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6800000071525574,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.7200000286102295,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.7599999904632568,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.800000011920929,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8400000333786011,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8799999952316284,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9200000166893005,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9599999785423279,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        }
+      ],
+      "finite": true
+    },
+    "dpmpp2m_25": {
+      "configuration": {
+        "name": "dpmpp2m_25",
+        "method": "dpmpp2m",
+        "steps": 25,
+        "schedule_power": 1.0,
+        "anchor": 0.0
+      },
+      "grid_nodes": [
+        0.0,
+        0.03999999910593033,
+        0.07999999821186066,
+        0.11999999731779099,
+        0.1599999964237213,
+        0.19999998807907104,
+        0.23999999463558197,
+        0.2800000011920929,
+        0.3199999928474426,
+        0.35999998450279236,
+        0.3999999761581421,
+        0.4399999976158142,
+        0.47999998927116394,
+        0.5199999809265137,
+        0.5600000023841858,
+        0.6000000238418579,
+        0.6399999856948853,
+        0.6800000071525574,
+        0.7200000286102295,
+        0.7599999904632568,
+        0.800000011920929,
+        0.8400000333786011,
+        0.8799999952316284,
+        0.9200000166893005,
+        0.9599999785423279,
+        1.0
+      ],
+      "actual_forward_calls_per_batch": 50,
+      "guided_velocity_evaluations": 25,
+      "evaluations_at_or_below_guidance_lower": 3,
+      "guidance_active_evaluations": 22,
+      "evaluations": [
+        {
+          "time": 0.0,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.03999999910593033,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.07999999821186066,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.11999999731779099,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.1599999964237213,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.19999998807907104,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.23999999463558197,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.2800000011920929,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.3199999928474426,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.35999998450279236,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.3999999761581421,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.4399999976158142,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.47999998927116394,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5199999809265137,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5600000023841858,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6000000238418579,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6399999856948853,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6800000071525574,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.7200000286102295,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.7599999904632568,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.800000011920929,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8400000333786011,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8799999952316284,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9200000166893005,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9599999785423279,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        }
+      ],
+      "finite": true
+    },
+    "ab2_5": {
+      "configuration": {
+        "name": "ab2_5",
+        "method": "ab2",
+        "steps": 5,
+        "schedule_power": 1.0,
+        "anchor": 0.0
+      },
+      "grid_nodes": [
+        0.0,
+        0.20000000298023224,
+        0.4000000059604645,
+        0.6000000238418579,
+        0.800000011920929,
+        1.0
+      ],
+      "actual_forward_calls_per_batch": 10,
+      "guided_velocity_evaluations": 5,
+      "evaluations_at_or_below_guidance_lower": 1,
+      "guidance_active_evaluations": 4,
+      "evaluations": [
+        {
+          "time": 0.0,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.20000000298023224,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.4000000059604645,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6000000238418579,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.800000011920929,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        }
+      ],
+      "finite": true
+    },
+    "ab2_10": {
+      "configuration": {
+        "name": "ab2_10",
+        "method": "ab2",
+        "steps": 10,
+        "schedule_power": 1.0,
+        "anchor": 0.0
+      },
+      "grid_nodes": [
+        0.0,
+        0.10000000149011612,
+        0.20000000298023224,
+        0.30000001192092896,
+        0.4000000059604645,
+        0.5,
+        0.6000000238418579,
+        0.699999988079071,
+        0.800000011920929,
+        0.8999999761581421,
+        1.0
+      ],
+      "actual_forward_calls_per_batch": 20,
+      "guided_velocity_evaluations": 10,
+      "evaluations_at_or_below_guidance_lower": 2,
+      "guidance_active_evaluations": 8,
+      "evaluations": [
+        {
+          "time": 0.0,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.10000000149011612,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.20000000298023224,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.30000001192092896,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.4000000059604645,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6000000238418579,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.699999988079071,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.800000011920929,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8999999761581421,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        }
+      ],
+      "finite": true
+    },
+    "dpmpp2m_5": {
+      "configuration": {
+        "name": "dpmpp2m_5",
+        "method": "dpmpp2m",
+        "steps": 5,
+        "schedule_power": 1.0,
+        "anchor": 0.0
+      },
+      "grid_nodes": [
+        0.0,
+        0.20000000298023224,
+        0.4000000059604645,
+        0.6000000238418579,
+        0.800000011920929,
+        1.0
+      ],
+      "actual_forward_calls_per_batch": 10,
+      "guided_velocity_evaluations": 5,
+      "evaluations_at_or_below_guidance_lower": 1,
+      "guidance_active_evaluations": 4,
+      "evaluations": [
+        {
+          "time": 0.0,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.20000000298023224,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.4000000059604645,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6000000238418579,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.800000011920929,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        }
+      ],
+      "finite": true
+    },
+    "dpmpp2m_10": {
+      "configuration": {
+        "name": "dpmpp2m_10",
+        "method": "dpmpp2m",
+        "steps": 10,
+        "schedule_power": 1.0,
+        "anchor": 0.0
+      },
+      "grid_nodes": [
+        0.0,
+        0.10000000149011612,
+        0.20000000298023224,
+        0.30000001192092896,
+        0.4000000059604645,
+        0.5,
+        0.6000000238418579,
+        0.699999988079071,
+        0.800000011920929,
+        0.8999999761581421,
+        1.0
+      ],
+      "actual_forward_calls_per_batch": 20,
+      "guided_velocity_evaluations": 10,
+      "evaluations_at_or_below_guidance_lower": 2,
+      "guidance_active_evaluations": 8,
+      "evaluations": [
+        {
+          "time": 0.0,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.10000000149011612,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.20000000298023224,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.30000001192092896,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.4000000059604645,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6000000238418579,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.699999988079071,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.800000011920929,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8999999761581421,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        }
+      ],
+      "finite": true
+    },
+    "dpmpp2m_50": {
+      "configuration": {
+        "name": "dpmpp2m_50",
+        "method": "dpmpp2m",
+        "steps": 50,
+        "schedule_power": 1.0,
+        "anchor": 0.0
+      },
+      "grid_nodes": [
+        0.0,
+        0.019999999552965164,
+        0.03999999910593033,
+        0.05999999865889549,
+        0.07999999821186066,
+        0.09999999403953552,
+        0.11999999731779099,
+        0.14000000059604645,
+        0.1599999964237213,
+        0.17999999225139618,
+        0.19999998807907104,
+        0.2199999988079071,
+        0.23999999463558197,
+        0.25999999046325684,
+        0.2800000011920929,
+        0.29999998211860657,
+        0.3199999928474426,
+        0.3400000035762787,
+        0.35999998450279236,
+        0.3799999952316284,
+        0.3999999761581421,
+        0.41999998688697815,
+        0.4399999976158142,
+        0.4599999785423279,
+        0.47999998927116394,
+        0.5,
+        0.5199999809265137,
+        0.5400000214576721,
+        0.5600000023841858,
+        0.5799999833106995,
+        0.6000000238418579,
+        0.6200000047683716,
+        0.6399999856948853,
+        0.6600000262260437,
+        0.6800000071525574,
+        0.699999988079071,
+        0.7200000286102295,
+        0.7400000095367432,
+        0.7599999904632568,
+        0.7800000309944153,
+        0.800000011920929,
+        0.8199999928474426,
+        0.8400000333786011,
+        0.8600000143051147,
+        0.8799999952316284,
+        0.8999999761581421,
+        0.9200000166893005,
+        0.9399999976158142,
+        0.9599999785423279,
+        0.9800000190734863,
+        1.0
+      ],
+      "actual_forward_calls_per_batch": 100,
+      "guided_velocity_evaluations": 50,
+      "evaluations_at_or_below_guidance_lower": 6,
+      "guidance_active_evaluations": 44,
+      "evaluations": [
+        {
+          "time": 0.0,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.019999999552965164,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.03999999910593033,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.05999999865889549,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.07999999821186066,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.09999999403953552,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.11999999731779099,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.14000000059604645,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.1599999964237213,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.17999999225139618,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.19999998807907104,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.2199999988079071,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.23999999463558197,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.25999999046325684,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.2800000011920929,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.29999998211860657,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.3199999928474426,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.3400000035762787,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.35999998450279236,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.3799999952316284,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.3999999761581421,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.41999998688697815,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.4399999976158142,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.4599999785423279,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.47999998927116394,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5199999809265137,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5400000214576721,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5600000023841858,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5799999833106995,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6000000238418579,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6200000047683716,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6399999856948853,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6600000262260437,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6800000071525574,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.699999988079071,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.7200000286102295,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.7400000095367432,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.7599999904632568,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.7800000309944153,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.800000011920929,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8199999928474426,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8400000333786011,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8600000143051147,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8799999952316284,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8999999761581421,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9200000166893005,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9399999976158142,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9599999785423279,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9800000190734863,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        }
+      ],
+      "finite": true
+    },
+    "ab2_25_p0.5_a0.1": {
+      "configuration": {
+        "name": "ab2_25_p0.5_a0.1",
+        "method": "ab2",
+        "steps": 25,
+        "schedule_power": 0.5,
+        "anchor": 0.1
+      },
+      "grid_nodes": [
+        0.0,
+        0.10000000149011612,
+        0.2828426957130432,
+        0.3464101552963257,
+        0.4000000059604645,
+        0.4472135901451111,
+        0.4898979365825653,
+        0.5291502475738525,
+        0.5656853914260864,
+        0.5999999642372131,
+        0.6324555277824402,
+        0.6633249521255493,
+        0.6928203105926514,
+        0.7211102247238159,
+        0.7483314871788025,
+        0.7745966911315918,
+        0.800000011920929,
+        0.8246211409568787,
+        0.8485281467437744,
+        0.8717797994613647,
+        0.8944271802902222,
+        0.9165151715278625,
+        0.9380831718444824,
+        0.9591662883758545,
+        0.9797958731651306,
+        1.0
+      ],
+      "actual_forward_calls_per_batch": 50,
+      "guided_velocity_evaluations": 25,
+      "evaluations_at_or_below_guidance_lower": 2,
+      "guidance_active_evaluations": 23,
+      "evaluations": [
+        {
+          "time": 0.0,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.10000000149011612,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.2828426957130432,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.3464101552963257,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.4000000059604645,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.4472135901451111,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.4898979365825653,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5291502475738525,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5656853914260864,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5999999642372131,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6324555277824402,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6633249521255493,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6928203105926514,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.7211102247238159,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.7483314871788025,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.7745966911315918,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.800000011920929,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8246211409568787,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8485281467437744,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8717797994613647,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8944271802902222,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9165151715278625,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9380831718444824,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9591662883758545,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9797958731651306,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        }
+      ],
+      "finite": true
+    },
+    "ab2_25_p2_a0.1": {
+      "configuration": {
+        "name": "ab2_25_p2_a0.1",
+        "method": "ab2",
+        "steps": 25,
+        "schedule_power": 2.0,
+        "anchor": 0.1
+      },
+      "grid_nodes": [
+        0.0,
+        0.0015999999595806003,
+        0.006399999838322401,
+        0.014399999752640724,
+        0.025599999353289604,
+        0.03999999538064003,
+        0.0575999990105629,
+        0.07840000092983246,
+        0.10000000149011612,
+        0.12959998846054077,
+        0.15999998152256012,
+        0.19359999895095825,
+        0.2303999960422516,
+        0.2703999876976013,
+        0.31360000371932983,
+        0.36000001430511475,
+        0.40959998965263367,
+        0.46240001916885376,
+        0.5184000134468079,
+        0.5776000022888184,
+        0.64000004529953,
+        0.7056000828742981,
+        0.774399995803833,
+        0.8464000225067139,
+        0.9215999841690063,
+        1.0
+      ],
+      "actual_forward_calls_per_batch": 50,
+      "guided_velocity_evaluations": 25,
+      "evaluations_at_or_below_guidance_lower": 9,
+      "guidance_active_evaluations": 16,
+      "evaluations": [
+        {
+          "time": 0.0,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.0015999999595806003,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.006399999838322401,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.014399999752640724,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.025599999353289604,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.03999999538064003,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.0575999990105629,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.07840000092983246,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.10000000149011612,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.12959998846054077,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.15999998152256012,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.19359999895095825,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.2303999960422516,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.2703999876976013,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.31360000371932983,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.36000001430511475,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.40959998965263367,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.46240001916885376,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5184000134468079,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5776000022888184,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.64000004529953,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.7056000828742981,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.774399995803833,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8464000225067139,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9215999841690063,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        }
+      ],
+      "finite": true
+    },
+    "ab2h_24": {
+      "configuration": {
+        "name": "ab2h_24",
+        "method": "ab2h",
+        "steps": 24,
+        "schedule_power": 1.0,
+        "anchor": 0.0
+      },
+      "grid_nodes": [
+        0.0,
+        0.0416666679084301,
+        0.0833333358168602,
+        0.125,
+        0.1666666716337204,
+        0.2083333432674408,
+        0.25,
+        0.2916666865348816,
+        0.3333333432674408,
+        0.375,
+        0.4166666865348816,
+        0.4583333432674408,
+        0.5,
+        0.5416666269302368,
+        0.5833333134651184,
+        0.625,
+        0.6666666269302368,
+        0.7083333134651184,
+        0.75,
+        0.7916666865348816,
+        0.8333333134651184,
+        0.875,
+        0.9166666865348816,
+        0.9583333134651184,
+        1.0
+      ],
+      "actual_forward_calls_per_batch": 50,
+      "guided_velocity_evaluations": 25,
+      "evaluations_at_or_below_guidance_lower": 4,
+      "guidance_active_evaluations": 21,
+      "evaluations": [
+        {
+          "time": 0.0,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.0416666679084301,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.0416666679084301,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.0833333358168602,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.125,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.1666666716337204,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.2083333432674408,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.25,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.2916666865348816,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.3333333432674408,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.375,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.4166666865348816,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.4583333432674408,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5416666269302368,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5833333134651184,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.625,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6666666269302368,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.7083333134651184,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.75,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.7916666865348816,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8333333134651184,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.875,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9166666865348816,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9583333134651184,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        }
+      ],
+      "finite": true
+    },
+    "ab2h_24_a0.1": {
+      "configuration": {
+        "name": "ab2h_24_a0.1",
+        "method": "ab2h",
+        "steps": 24,
+        "schedule_power": 1.0,
+        "anchor": 0.1
+      },
+      "grid_nodes": [
+        0.0,
+        0.0416666679084301,
+        0.10000000149011612,
+        0.125,
+        0.1666666716337204,
+        0.2083333432674408,
+        0.25,
+        0.2916666865348816,
+        0.3333333432674408,
+        0.375,
+        0.4166666865348816,
+        0.4583333432674408,
+        0.5,
+        0.5416666269302368,
+        0.5833333134651184,
+        0.625,
+        0.6666666269302368,
+        0.7083333134651184,
+        0.75,
+        0.7916666865348816,
+        0.8333333134651184,
+        0.875,
+        0.9166666865348816,
+        0.9583333134651184,
+        1.0
+      ],
+      "actual_forward_calls_per_batch": 50,
+      "guided_velocity_evaluations": 25,
+      "evaluations_at_or_below_guidance_lower": 4,
+      "guidance_active_evaluations": 21,
+      "evaluations": [
+        {
+          "time": 0.0,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.0416666679084301,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.0416666679084301,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.10000000149011612,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.125,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.1666666716337204,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.2083333432674408,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.25,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.2916666865348816,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.3333333432674408,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.375,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.4166666865348816,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.4583333432674408,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5416666269302368,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5833333134651184,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.625,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6666666269302368,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.7083333134651184,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.75,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.7916666865348816,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8333333134651184,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.875,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9166666865348816,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9583333134651184,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        }
+      ],
+      "finite": true
+    },
+    "ab2h_24_p0.5_a0.1": {
+      "configuration": {
+        "name": "ab2h_24_p0.5_a0.1",
+        "method": "ab2h",
+        "steps": 24,
+        "schedule_power": 0.5,
+        "anchor": 0.1
+      },
+      "grid_nodes": [
+        0.0,
+        0.10000000149011612,
+        0.28867512941360474,
+        0.3535533845424652,
+        0.40824830532073975,
+        0.4564354717731476,
+        0.5,
+        0.5400617718696594,
+        0.5773502588272095,
+        0.6123724579811096,
+        0.6454972624778748,
+        0.6770032048225403,
+        0.7071067690849304,
+        0.7359800338745117,
+        0.7637625932693481,
+        0.7905694246292114,
+        0.8164965510368347,
+        0.8416253924369812,
+        0.8660253882408142,
+        0.8897565603256226,
+        0.9128709435462952,
+        0.9354143738746643,
+        0.9574271440505981,
+        0.9789450168609619,
+        1.0
+      ],
+      "actual_forward_calls_per_batch": 50,
+      "guided_velocity_evaluations": 25,
+      "evaluations_at_or_below_guidance_lower": 3,
+      "guidance_active_evaluations": 22,
+      "evaluations": [
+        {
+          "time": 0.0,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.10000000149011612,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.10000000149011612,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.28867512941360474,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.3535533845424652,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.40824830532073975,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.4564354717731476,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5400617718696594,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5773502588272095,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6123724579811096,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6454972624778748,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6770032048225403,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.7071067690849304,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.7359800338745117,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.7637625932693481,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.7905694246292114,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8164965510368347,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8416253924369812,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8660253882408142,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8897565603256226,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9128709435462952,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9354143738746643,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9574271440505981,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9789450168609619,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        }
+      ],
+      "finite": true
+    },
+    "ab2h_24_p0.75_a0.1": {
+      "configuration": {
+        "name": "ab2h_24_p0.75_a0.1",
+        "method": "ab2h",
+        "steps": 24,
+        "schedule_power": 0.75,
+        "anchor": 0.1
+      },
+      "grid_nodes": [
+        0.0,
+        0.10000000149011612,
+        0.15510080754756927,
+        0.21022410690784454,
+        0.26084744930267334,
+        0.30836784839630127,
+        0.3535533845424652,
+        0.39688539505004883,
+        0.4386913478374481,
+        0.4792073369026184,
+        0.5186108350753784,
+        0.5570396184921265,
+        0.5946035385131836,
+        0.6313920021057129,
+        0.6674789786338806,
+        0.7029266357421875,
+        0.7377879023551941,
+        0.7721083164215088,
+        0.8059274554252625,
+        0.83927983045578,
+        0.8721959590911865,
+        0.9047030210494995,
+        0.9368252754211426,
+        0.9685843586921692,
+        1.0
+      ],
+      "actual_forward_calls_per_batch": 50,
+      "guided_velocity_evaluations": 25,
+      "evaluations_at_or_below_guidance_lower": 3,
+      "guidance_active_evaluations": 22,
+      "evaluations": [
+        {
+          "time": 0.0,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.10000000149011612,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.10000000149011612,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.15510080754756927,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.21022410690784454,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.26084744930267334,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.30836784839630127,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.3535533845424652,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.39688539505004883,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.4386913478374481,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.4792073369026184,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5186108350753784,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5570396184921265,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5946035385131836,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6313920021057129,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6674789786338806,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.7029266357421875,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.7377879023551941,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.7721083164215088,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8059274554252625,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.83927983045578,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8721959590911865,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9047030210494995,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9368252754211426,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9685843586921692,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        }
+      ],
+      "finite": true
+    },
+    "ab2h_24_p1.5_a0.1": {
+      "configuration": {
+        "name": "ab2h_24_p1.5_a0.1",
+        "method": "ab2h",
+        "steps": 24,
+        "schedule_power": 1.5,
+        "anchor": 0.1
+      },
+      "grid_nodes": [
+        0.0,
+        0.008505173027515411,
+        0.024056261405348778,
+        0.04419417306780815,
+        0.06804138422012329,
+        0.10000000149011612,
+        0.125,
+        0.15751801431179047,
+        0.19245009124279022,
+        0.2296396642923355,
+        0.2689571976661682,
+        0.31029313802719116,
+        0.3535533845424652,
+        0.39865583181381226,
+        0.44552817940711975,
+        0.49410587549209595,
+        0.5443310141563416,
+        0.5961512923240662,
+        0.6495190858840942,
+        0.7043905854225159,
+        0.760725736618042,
+        0.8184875845909119,
+        0.8776415586471558,
+        0.9381555914878845,
+        1.0
+      ],
+      "actual_forward_calls_per_batch": 50,
+      "guided_velocity_evaluations": 25,
+      "evaluations_at_or_below_guidance_lower": 7,
+      "guidance_active_evaluations": 18,
+      "evaluations": [
+        {
+          "time": 0.0,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.008505173027515411,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.008505173027515411,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.024056261405348778,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.04419417306780815,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.06804138422012329,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.10000000149011612,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.125,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.15751801431179047,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.19245009124279022,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.2296396642923355,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.2689571976661682,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.31029313802719116,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.3535533845424652,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.39865583181381226,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.44552817940711975,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.49410587549209595,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5443310141563416,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5961512923240662,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6495190858840942,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.7043905854225159,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.760725736618042,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8184875845909119,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8776415586471558,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9381555914878845,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        }
+      ],
+      "finite": true
+    },
+    "ab2h_24_p2_a0.1": {
+      "configuration": {
+        "name": "ab2h_24_p2_a0.1",
+        "method": "ab2h",
+        "steps": 24,
+        "schedule_power": 2.0,
+        "anchor": 0.1
+      },
+      "grid_nodes": [
+        0.0,
+        0.0017361112404614687,
+        0.006944444961845875,
+        0.015625,
+        0.0277777798473835,
+        0.0434027835726738,
+        0.0625,
+        0.0850694552063942,
+        0.10000000149011612,
+        0.140625,
+        0.1736111342906952,
+        0.2100694477558136,
+        0.25,
+        0.2934027314186096,
+        0.340277761220932,
+        0.390625,
+        0.4444443881511688,
+        0.5017361044883728,
+        0.5625,
+        0.6267361640930176,
+        0.6944444179534912,
+        0.765625,
+        0.8402777910232544,
+        0.9184027314186096,
+        1.0
+      ],
+      "actual_forward_calls_per_batch": 50,
+      "guided_velocity_evaluations": 25,
+      "evaluations_at_or_below_guidance_lower": 10,
+      "guidance_active_evaluations": 15,
+      "evaluations": [
+        {
+          "time": 0.0,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.0017361112404614687,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.0017361112404614687,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.006944444961845875,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.015625,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.0277777798473835,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.0434027835726738,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.0625,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.0850694552063942,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.10000000149011612,
+          "guidance_active": false,
+          "at_or_below_lower": true
+        },
+        {
+          "time": 0.140625,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.1736111342906952,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.2100694477558136,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.25,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.2934027314186096,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.340277761220932,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.390625,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.4444443881511688,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5017361044883728,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.5625,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6267361640930176,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.6944444179534912,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.765625,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.8402777910232544,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        },
+        {
+          "time": 0.9184027314186096,
+          "guidance_active": true,
+          "at_or_below_lower": false
+        }
+      ],
+      "finite": true
+    }
+  }
+}
