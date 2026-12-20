@@ -251,10 +251,12 @@ afresh. This does not accept partial generation or overwrite a stopped attempt.
 ## Follow-up: DPM-Solver++(2M) and schedule test
 
 [December follow-up results](docs/followup-results.md): the main 10,000-image
-comparison is accepted; both screens remain pending. DPM++ FID is 8.588968
+comparison and budget screen are accepted; the schedule study is running. DPM++ FID is 8.588968
 versus AB2 6.640763 at the same 50-pass budget, so it does not meet its declared
 win rule or the quality-ratio target. AB2 meets the observed target in this
-repeat. This is a single-cohort result for the specified JiT adaptation.
+repeat. The budget screen also favors AB2 at matched pass budgets; DPM++-50
+misses the 2x speed threshold at 1.97885x. These are separate single-cohort
+results for the specified JiT adaptation.
 
 
 The predeclared follow-up runs, the new `dpmpp2m` and `ab2h` methods, the anchored grids and the commands are described in [docs/followup-protocol.md](docs/followup-protocol.md).

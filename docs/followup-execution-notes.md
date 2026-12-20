@@ -55,3 +55,20 @@ its otherwise-tied label is an operational protocol label, not a statistical
 equivalence test. The signed difference and an adverse-direction flag remain
 visible. The schedule margin is strictly more than 0.2 versus uniform AB2h.
 No data have informed selection or threshold changes.
+
+## Secondary schedule contrasts fixed before schedule outcomes
+
+The budget screen has completed, but schedule generation is still running
+and no schedule FIDs have been computed. Keep the primary predeclared
+schedule decision unchanged: strict improvement greater than 0.2 versus
+unanchored uniform `ab2h_24`. Also report these descriptive contrasts,
+without adding selection thresholds or declaring a new finalist:
+
+- `ab2h_24` versus `ab2h_24_a0.1` changes anchoring alone at the same
+  method, interval count and grid power.
+- Compare powered, anchored AB2h grids against `ab2h_24_a0.1` to describe
+  power changes with the anchor held fixed.
+
+These narrower contrasts help interpret the grid study; they do not supply
+new held-out confirmation or remove the fixed-cost interval-count issue in
+AB2 versus AB2h comparisons. Retain all ten planned rows.
