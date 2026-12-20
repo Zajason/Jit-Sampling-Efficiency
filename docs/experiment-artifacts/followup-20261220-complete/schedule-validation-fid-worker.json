@@ -1,0 +1,16 @@
+{
+  "command": [
+    "/mnt/research/jit-sampling/followup-frozen-20261220-001/.venv/bin/python",
+    "-m",
+    "jit_pilot.fid",
+    "--run",
+    "/mnt/research/jit-sampling/results/followup-20261220-001/schedule-validation"
+  ],
+  "artifacts_complete": true,
+  "worker_exit": "clean",
+  "returncode": 0,
+  "gpu_health_after_stage": "healthy",
+  "pid": 263890,
+  "elapsed_seconds": 244.11749546299689,
+  "environment_match": true
+}

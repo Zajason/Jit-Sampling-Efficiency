@@ -1,0 +1,77 @@
+{
+  "description": "Follow-up 2 (predeclared): schedule test with the two confounds removed. All candidates cost 50 passes; grids anchored at the guidance boundary t = 0.1; ab2h uses a Heun start-up step. 5,000 balanced images, new seeds",
+  "samples": 5000,
+  "seed": 20421106,
+  "batch_size": 4,
+  "warmup": 2,
+  "repeats": 7,
+  "precision": "bf16",
+  "cfg": 3.0,
+  "configurations": [
+    "heun_50",
+    "ab2_25",
+    "ab2_25_p0.5_a0.1",
+    "ab2_25_p2_a0.1",
+    "ab2h_24",
+    "ab2h_24_a0.1",
+    "ab2h_24_p0.5_a0.1",
+    "ab2h_24_p0.75_a0.1",
+    "ab2h_24_p1.5_a0.1",
+    "ab2h_24_p2_a0.1"
+  ],
+  "additional_configurations": [
+    {
+      "name": "ab2_25_p0.5_a0.1",
+      "method": "ab2",
+      "steps": 25,
+      "schedule_power": 0.5,
+      "anchor": 0.1
+    },
+    {
+      "name": "ab2_25_p2_a0.1",
+      "method": "ab2",
+      "steps": 25,
+      "schedule_power": 2.0,
+      "anchor": 0.1
+    },
+    {
+      "name": "ab2h_24",
+      "method": "ab2h",
+      "steps": 24
+    },
+    {
+      "name": "ab2h_24_a0.1",
+      "method": "ab2h",
+      "steps": 24,
+      "anchor": 0.1
+    },
+    {
+      "name": "ab2h_24_p0.5_a0.1",
+      "method": "ab2h",
+      "steps": 24,
+      "schedule_power": 0.5,
+      "anchor": 0.1
+    },
+    {
+      "name": "ab2h_24_p0.75_a0.1",
+      "method": "ab2h",
+      "steps": 24,
+      "schedule_power": 0.75,
+      "anchor": 0.1
+    },
+    {
+      "name": "ab2h_24_p1.5_a0.1",
+      "method": "ab2h",
+      "steps": 24,
+      "schedule_power": 1.5,
+      "anchor": 0.1
+    },
+    {
+      "name": "ab2h_24_p2_a0.1",
+      "method": "ab2h",
+      "steps": 24,
+      "schedule_power": 2.0,
+      "anchor": 0.1
+    }
+  ]
+}
