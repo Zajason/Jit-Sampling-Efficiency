@@ -251,12 +251,19 @@ afresh. This does not accept partial generation or overwrite a stopped attempt.
 ## Follow-up: DPM-Solver++(2M) and schedule test
 
 [December follow-up results](docs/followup-results.md): the main 10,000-image
-comparison and budget screen are accepted; the schedule study is running. DPM++ FID is 8.588968
+comparison, budget screen and schedule study are complete (106,000 new
+images). DPM++ FID is 8.588968
 versus AB2 6.640763 at the same 50-pass budget, so it does not meet its declared
 win rule or the quality-ratio target. AB2 meets the observed target in this
 repeat. The budget screen also favors AB2 at matched pass budgets; DPM++-50
 misses the 2x speed threshold at 1.97885x. These are separate single-cohort
-results for the specified JiT adaptation.
+results for the specified JiT adaptation. No tested AB2h grid improves on
+uniform AB2h-24 by the predeclared 0.2 FID margin; all four powered grids are
+worse by more than that margin. No new finalist is selected.
+
+[Complete December evidence](docs/experiment-artifacts/followup-20261220-complete/README.md)
+contains all three audited stages, raw timing rounds, actual CUDA guidance
+profiles and clean worker/health receipts. Earlier snapshots remain preserved.
 
 
 The predeclared follow-up runs, the new `dpmpp2m` and `ab2h` methods, the anchored grids and the commands are described in [docs/followup-protocol.md](docs/followup-protocol.md).
