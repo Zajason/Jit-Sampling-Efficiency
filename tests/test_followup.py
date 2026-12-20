@@ -69,6 +69,12 @@ class AccountingTests(unittest.TestCase):
         self.assertEqual(steps_for_budget('ab2h', 50), 24)
         self.assertEqual(steps_for_budget('dpmpp2m', 50), 25)
 
+    def test_heun_startup_rejects_insufficient_budget(self):
+        for budget in (2, 3):
+            with self.assertRaises(ValueError):
+                steps_for_budget('ab2h', budget)
+        self.assertEqual(steps_for_budget('ab2h', 4), 1)
+
     def test_instrumented_call_counts(self):
         model = official_model(); labels = torch.tensor([3, 93]); z = torch.randn(2, 3, 4, 4)
         for config in [Configuration('a', 'dpmpp2m', 25), Configuration('b', 'ab2h', 24),

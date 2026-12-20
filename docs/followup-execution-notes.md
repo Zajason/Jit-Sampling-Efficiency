@@ -1,0 +1,36 @@
+# Follow-up execution notes — 20 December 2026
+
+Pulled `2275830` from GitHub after the user's request to follow the new
+guidance. The original protocol and all three config files remain unchanged.
+They specify 106,000 new outputs: 40,000 comparison, 16,000 budget screen,
+50,000 schedule study. No generation has yet run at this note's creation.
+
+Initial checks: dependencies satisfy `pip check`; 76 unit tests passed in
+15.961 s, with the opt-in GPU test skipped. RTX 5080, driver 580.196.07,
+677 GiB free on the research disk. This is a new environment/attempt, not a
+resume of November's runs. Previous results remain intact.
+
+## Interpretation fixed before outcomes
+
+- The DPM++ interior update was checked against the data-prediction second
+  multistep update in the [authors' implementation](https://github.com/LuChengTHU/dpm-solver/blob/main/dpm_solver_pytorch.py).
+  The JiT-path endpoint fallbacks and unclamped denominator are explicitly
+  identified adaptations; do not call this bit-for-bit parity with that code.
+- Comparing uniform AB2 with powered, anchored AB2 changes both grid power
+  and anchoring; it does not isolate anchoring alone. The planned same-power
+  AB2/AB2h comparison also changes 25 to 24 intervals to hold the pass budget
+  fixed. It is a fixed-cost start-up comparison, not an identical-grid ablation.
+- Anchoring aligns a node with the guidance switch; it does not remove all
+  effects of guidance or unequal allocation before it. Record actual CUDA
+  grid nodes, evaluated times and active/inactive guidance counts.
+- The convergence observations in `test_followup.py` concern its chosen
+  smooth analytic field. They do not prove an order limit for every ODE or
+  every second-order method, or explain pretrained-image FID causally.
+- Retain the predeclared 0.1 FID comparison margin, 0.2 schedule margin and
+  original quality/latency target. One comparison repeat and screens do not
+  yield confidence intervals or select new finalists. Do not tune on outcomes.
+
+A small accounting correction rejects AB2h budgets below its minimum four
+passes instead of returning zero intervals. It changes no planned run.
+Execution will use a clean frozen checkout, supervised workers, complete
+image/metric audits and post-exit CUDA checks, with fresh output directories.
