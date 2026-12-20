@@ -34,3 +34,24 @@ A small accounting correction rejects AB2h budgets below its minimum four
 passes instead of returning zero intervals. It changes no planned run.
 Execution will use a clean frozen checkout, supervised workers, complete
 image/metric audits and post-exit CUDA checks, with fresh output directories.
+
+## Validated execution batch
+
+The full suite now has 86 tests. All passed, including the opt-in real
+pretrained GPU parity, metric extraction and clean-shutdown checks, in
+45.165 seconds. Raw output is in `docs/test-results-followup-20261220.txt`.
+The dry-run plan resolves to exactly 106,000 images with disjoint new ranges.
+
+`run_followup.py` pins the unchanged protocol/config hashes, source and
+checkpoint, qualifies real CUDA, checks every planned new sampler on the
+checkpoint, then supervises generation/FID and independent health workers.
+Resume accepts only fully audited matching stages; partial attempts remain
+preserved. `export_followup.py` independently checks complete accepted stages,
+retains raw timing repetitions and receipts, and reports each run separately.
+It refuses a pending final export unless explicitly marked partial.
+
+The analysis keeps the declared one-sided DPM++ win rule (more than 0.1 FID);
+its otherwise-tied label is an operational protocol label, not a statistical
+equivalence test. The signed difference and an adverse-direction flag remain
+visible. The schedule margin is strictly more than 0.2 versus uniform AB2h.
+No data have informed selection or threshold changes.

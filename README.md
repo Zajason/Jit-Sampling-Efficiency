@@ -251,3 +251,21 @@ afresh. This does not accept partial generation or overwrite a stopped attempt.
 ## Follow-up: DPM-Solver++(2M) and schedule test
 
 The predeclared follow-up runs, the new `dpmpp2m` and `ab2h` methods, the anchored grids and the commands are described in [docs/followup-protocol.md](docs/followup-protocol.md).
+
+Execution uses the unchanged three configs (106,000 new images total) from a
+clean frozen checkout. [Execution review and limitations](docs/followup-execution-notes.md)
+record the accounting correction, fixed comparison rules and 86 passing tests
+including real pretrained GPU checks. Original results remain intact.
+
+```bash
+python scripts/run_followup.py --dry-run --output results/followup-NEW
+python scripts/run_followup.py --checkpoint checkpoints/jit-b-16.pth \
+  --output results/followup-NEW
+python scripts/export_followup.py --study results/followup-NEW \
+  --output docs/experiment-artifacts/followup-NEW
+```
+
+Use `--allow-partial` only for an explicitly pending evidence snapshot. The
+GPU qualification records actual grid nodes and guidance-on/off counts. It
+is not a generation-quality experiment; the three benchmark stages supply
+the measured FIDs and sampler times.
