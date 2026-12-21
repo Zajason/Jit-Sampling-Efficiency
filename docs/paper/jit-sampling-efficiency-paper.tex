@@ -1,14 +1,16 @@
 %% IEEE journal-style course paper, built on bare_jrnl.tex (IEEEtran.cls V1.8b).
 %% Compile: pdflatex jit-sampling-efficiency-paper.tex (twice).
-%% Every number in this paper is read from docs/experiment-artifacts/2026-11-05.
+%% Measurements come from the dated, immutable docs/experiment-artifacts archives.
 
 \documentclass[journal]{IEEEtran}
 
+\usepackage[T1]{fontenc}
 \usepackage{cite}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{array}
 \usepackage{booktabs}
+\usepackage{balance}
 \usepackage{url}
 \graphicspath{{figures/}}
 \interdisplaylinepenalty=2500
@@ -39,11 +41,15 @@ Adams--Bashforth (AB2) sampler at matched network budgets, count every network p
 measure sampler time on one GPU. A 2,000-image screen shows AB2 with the lowest FID of the
 three at every budget from 10 to 100 passes. Finalists frozen before any held-out run were
 then evaluated on two 5,000-image and three 10,000-image balanced repeats. AB2 with 25 steps
-is 3.95 times faster than the 50-step Heun reference in every repeat and has lower FID than
-Euler at the same cost each time; its FID ratio to the reference is 1.052 at 5,000 images and
+is about four times faster than the 50-step Heun reference in every repeat and has lower FID than
+Euler at the same cost each time; its FID ratio to the reference is about 1.052 at 5,000 images and
 $1.098\pm0.006$ at 10,000, meeting a predeclared 1.10 limit in four of five repeats. Euler
-misses that limit in all five. Two fixed timestep schedules did not help, and the analysis
-traces this to confounds with the guidance interval and the solver's start-up step.
+misses that limit in all five. A separately predeclared follow-up adds 106,000 images.
+At 10,000 images, the specified JiT-path DPM-Solver++(2M) adaptation has FID 8.589,
+against 6.641 for equal-cost AB2. A 5,000-image schedule study uses a Heun start-up,
+an anchor at the guidance boundary and four grid powers. None improves on uniform AB2h
+by the predeclared 0.2 FID margin. The negative findings apply to these implementations
+and cohorts, with no new finalist selection or population-level quality guarantee.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -65,8 +71,8 @@ passes per image.
 
 A large body of work reduces this cost for latent and pixel diffusion models with better
 solvers~\cite{karras2022edm,lu2022dpmsolver,lu2022dpmsolverpp,zhang2023deis,zhao2023unipc}
-and better timestep placement~\cite{sabour2024ays,chen2024gits}. Those gains are reported for
-noise- or velocity-predicting networks under particular schedules and guidance settings. JiT
+and better timestep placement~\cite{sabour2024ays,chen2024gits}. Those gains depend on
+prediction parameterization, schedules and guidance settings. JiT
 differs on all three: it predicts $x$, it derives its velocity by dividing by $1-t$ with a
 clamp, and it switches guidance on only inside an interval~\cite{kynkaanniemi2024interval}.
 Whether the usual gains transfer is an empirical question.
@@ -86,9 +92,12 @@ The contributions are: (i)~a controlled comparison of Euler, Heun and AB2 on JiT
 nominal budgets of 10 to 100 passes, with passes counted on the network and time measured
 on the GPU; (ii)~held-out evaluation of frozen finalists on five independent repeats of
 5,000 and 10,000 images, plus paired checks at two other guidance scales; (iii)~a
-validation-only schedule ablation and an analysis of why it failed, which identifies two
-confounds; and (iv)~an open, hash-pinned harness whose Euler and Heun samplers reproduce the
-official sampler exactly. In total the study generated 172,384 images.
+validation-only schedule ablation followed by a predeclared 5,000-image test with
+Heun start-up and anchored grids; (iv)~a 10,000-image comparison with a documented
+DPM-Solver++(2M) adaptation and a separate budget screen; and (v)~an open, hash-pinned
+harness whose Euler and Heun samplers reproduce the official sampler exactly. The new
+106,000 outputs bring the total to 278,384 benchmark images. Follow-up screens do not
+change the frozen finalists.
 
 \section{Background and Related Work}
 
@@ -129,9 +138,10 @@ ones.
 
 \subsection{JiT-specific evidence}
 Cha \emph{et al.}~\cite{cha2026fds} report that JiT-B/16 reaches FID 4.15 with 50 Euler
-evaluations and 3.64 with 99 Heun evaluations on 50,000 images. I found no study of JiT
-below 50 evaluations, or one that separates the effect of the solver from that of the
-schedule.
+evaluations and 3.64 with 99 Heun evaluations on 50,000 images. This project measures lower evaluation budgets and fixed-cost schedule variants while
+retaining the checkpoint and guidance controls. The December comparison evaluates a
+specific DPM++ adaptation directly, rather than assuming that gains from other diffusion
+parameterizations transfer to JiT.
 
 \subsection{Evaluation}
 FID~\cite{heusel2017fid} is biased upward at small sample sizes~\cite{chong2020fid}, so FID
@@ -162,17 +172,44 @@ z_{n+1} = z_n + h_n\Big[\big(1+\tfrac{r_n}{2}\big)v_n - \tfrac{r_n}{2}\,v_{n-1}\
 \end{equation}
 which reduces to $z_{n+1} = z_n + \tfrac{h}{2}(3v_n - v_{n-1})$ on a uniform grid. AB2 is
 second order at the cost of one velocity per step, so for a fixed budget it can take about
-twice as many steps as Heun.
+twice as many steps as Heun. Second-order convergence presumes a smooth field and suitable grid regularity.
+
+\emph{AB2h} replaces AB2's first Euler step with Heun, then uses
+\eqref{eq:ab2}. It requires $N+1$ velocities for $N$ intervals; AB2h-24 therefore
+matches AB2-25 at 25 guided velocities and 50 passes, but their interval counts differ.
+
+\emph{DPM-Solver++(2M) adaptation.} Following the data-prediction multistep
+form~\cite{lu2022dpmsolverpp}, define $\alpha=t$, $\sigma=1-t$ and
+$\lambda=\log[t/(1-t)]$. Recover the guided clean-image prediction as
+$\hat{x}_n=z_n+\max(1-t_n,0.05)v_g(z_n,t_n)$. For finite interior log-SNR
+increments $\ell_n=\lambda_{n+1}-\lambda_n$, let $r=\ell_{n-1}/\ell_n$ and
+$D_n=(1+1/(2r))\hat{x}_n-\hat{x}_{n-1}/(2r)$. The update is
+\begin{equation}
+z_{n+1}=\frac{1-t_{n+1}}{1-t_n}z_n+
+\frac{t_{n+1}-t_n}{1-t_n}D_n.
+\end{equation}
+The first step, the step following the $t=0$ evaluation and the final step to
+$t=1$ use first-order fallbacks. Each interval costs one guided velocity.
+Although clean-image recovery uses the official clamped velocity, this update
+uses exact $1-t$. It thus integrates a different end-region ODE for $t>0.95$;
+it is a declared JiT-path adaptation, not parity with the official sampler or
+an unrestricted comparison of DPM++ against AB2 as solver families.
 
 \subsection{Schedules}
 The uniform grid is $t_n = n/N$. The nonuniform grids are $t_n = (n/N)^p$: $p<1$
 concentrates steps near the image end ($t=1$) and $p>1$ near the noise end ($t=0$).
+The December anchored grids move the nearest interior node onto $t=0.1$.
+Anchoring aligns a node with the guidance switch, but different powers still
+allocate different numbers of evaluations before it. Comparing powered,
+anchored AB2 with uniform unanchored AB2 changes both power and anchoring.
+The uniform AB2h pair isolates anchoring; powered AB2h versus anchored uniform
+holds the anchor fixed when describing grid power.
 
 \subsection{Cost accounting}
 I record four quantities separately: solver steps $N$, guided velocity evaluations, actual
 network forward calls per batch, and sample-equivalent passes per image. With guidance on,
 each velocity is two passes, so passes per image are $2N$ for Euler and AB2 and $2(2N-1)$
-for Heun. The reference, Heun with $N=50$, therefore costs 99 velocities and 198 passes. A
+for Heun, and $2(N+1)$ for AB2h. DPM++ costs $2N$. The reference, Heun with $N=50$, therefore costs 99 velocities and 198 passes. A
 forward hook on the network counts the actual calls once per configuration, outside the
 timed runs, and the run aborts if the count differs from the formula.
 
@@ -194,7 +231,9 @@ the official \texttt{generate} function bit for bit at 1, 2, 25 and 50 steps, an
 counted forward calls equal the formulas above. AB2 is checked on test ODEs: it integrates a
 linear-in-time velocity exactly on a variable grid and shows second-order convergence on a
 smooth problem. An additional GPU check with the real checkpoint confirms exact parity for
-a short run. The 64 tests in the final suite pass.
+a short run. All 86 tests passed before the December follow-up, including opt-in pretrained GPU
+checks and independent DPM++ interior-coefficient checks. Analytic tests are not
+pretrained-generation evidence.
 
 \subsection{Pairing and seeds}
 Image $i$ of a run uses noise from seed $s+i$, generated independently of batching, so every
@@ -208,7 +247,10 @@ Timing covers only the sampler, with the initial noise and labels already on the
 excludes loading, random number generation, transfers, saving and metrics. Each
 configuration gets two warm-up runs, then seven timed rounds in which the order of
 configurations is shuffled. I report the median batch time divided by four, so per-image
-times are amortized batch costs, not batch-1 latency.
+times are amortized batch costs, not batch-1 latency. Timing includes production
+grid/coefficient construction and solver work, and excludes counting hooks, metric
+calculation and worker shutdown. Each worker exits cleanly and passes a separate
+post-exit CUDA-health check.
 
 \subsection{Quality}
 FID uses the authors' fork of \texttt{torch-fidelity} (revision \texttt{bfe72b9}) with the
@@ -227,6 +269,12 @@ $p\in\{0.5,1,2\}$, 2,000 images each on separate validation seeds.
 \item \emph{Extension}: a second, separately predeclared protocol, written after stage~4 and
 before any of its images were generated. It repeats the same finalists on three new
 10,000-image sets and adds one paired 2,000-image check each at guidance 1 and 5.
+\item \emph{December follow-up}: fixed on 19 December before generation. A four-method
+10,000-image comparison adds DPM++-25 to the finalists; an eight-configuration
+2,000-image screen checks AB2/DPM++ budgets; a ten-configuration 5,000-image
+schedule study tests AB2 and AB2h with uniform and anchored powered grids.
+These stages generate 40,000, 16,000 and 50,000 images, respectively, using new
+noise blocks starting at 20381106, 20401106 and 20421106. None overlaps earlier noise.
 \end{enumerate}
 The finalists were selected by a rule written before the screen: the fastest configuration
 with screening FID within 1.10 times the reference, plus the schedule-validation winner.
@@ -234,7 +282,15 @@ This selected Heun-50, Euler-25 and AB2-25, and the choice was saved before any 
 was generated. No configuration, seed or threshold was changed after seeing held-out results.
 After stage~3 the GPU driver left processes in an uninterruptible kernel wait; stages~4 and~5
 ran after a reboot, with each worker's clean exit and the GPU's health checked after every
-stage.
+stage. The December run uses a newly qualified driver environment and clean frozen
+source \texttt{966ced7}; earlier and December timings are not pooled.
+
+The follow-up fixes two operational margins: DPM++ wins the main comparison
+only if AB2 FID minus DPM++ FID exceeds 0.1; an AB2h grid helps H2 only if its
+FID is more than 0.2 below uniform AB2h-24. The protocol's otherwise-tied
+DPM++ label is one-sided and does not establish equivalence. Signed gaps and
+adverse outcomes remain visible. Each December stage has one noise repeat,
+so no repeat SD or confidence interval is estimated and no new finalist is selected.
 
 \section{Results}
 
@@ -266,12 +322,12 @@ AB2-25   & 50  & 68.78  & \textbf{0.0916} & \textbf{0.244} \\
 \end{table}
 
 \subsection{Uniform solver screen}
-Table~\ref{tab:screen} and Fig.~\ref{fig:frontier} give the main result. Three observations
+Table~\ref{tab:screen} and Fig.~\ref{fig:frontier} give the original screening result. Three observations
 follow.
 
 \emph{AB2 has the lowest FID at every budget.} At 10 passes AB2 reaches 30.51, against 37.52
 for Euler and 41.07 for Heun; at 30 passes 21.73 against 23.49 and 23.15; at 50 passes 19.56
-against 20.40 and 21.88. At about 100 passes all three are within 0.24 of the reference, which is within the noise of a single 2,000-image estimate.
+against 20.40 and 21.88. At about 100 passes all three are within 0.24 of the reference, without an equivalence or uncertainty test for that single 2,000-image estimate.
 
 \emph{Heun is the least efficient at low budgets.} Because its correction costs a second
 evaluation, Heun-13 takes 13 steps where AB2-25 takes 25 for the same 50 passes, and it is
@@ -431,8 +487,9 @@ image count has a different finite-sample bias.}
 \includegraphics[width=\columnwidth]{ratios}
 \caption{FID ratio to the same-repeat reference for the two 50-pass samplers, from the
 2,000-image screen to the 5,000-image (F1, F2) and 10,000-image (R1--R3) held-out repeats.
-Both ratios grow with the number of images; AB2 stays at or below the 1.10 target in four of
-the five held-out repeats, Euler in none.}
+These earlier cohorts have different image counts and seeds. AB2 meets the observed 1.10
+target in four of the five held-out repeats, Euler in none. The comparison does not
+isolate a causal sample-count effect.}
 \label{fig:ratios}
 \end{figure}
 
@@ -465,6 +522,62 @@ CFG & Sampler & ms/image & Speedup & FID$\downarrow$ & Ratio \\
 \end{tabular}
 \end{table}
 
+
+\subsection{December DPM++ comparison and budget screen}
+Table~\ref{tab:dec-main} and Fig.~\ref{fig:dec-dpmpp} report the new main comparison.
+At the same 50-pass budget, AB2-25 has FID 6.640763 and DPM++-25 8.588968;
+AB2 minus DPM++ is $-1.948205076$. DPM++ does not meet the predeclared win
+rule and exceeds the quality-ratio target (1.415682). AB2 meets the observed
+combined target with ratio 1.094568 and measured speedup 4.005074.
+The declared otherwise-tied label is not numerical or statistical equivalence:
+the observed adverse-direction difference exceeds the margin.
+
+In the separate 2,000-image budget screen (Table~\ref{tab:dec-budget}), AB2 has
+lower FID than DPM++ at all matched 10-, 20- and 50-pass budgets. Only AB2-25
+meets both observed thresholds. DPM++-25 narrowly misses the quality ratio
+at 1.10316598; DPM++-50 reaches ratio 1.07783593 but speedup is 1.97885130,
+below 2. Decisions use full precision before rounding. No AB2-50 was measured
+in this screen, so there is no matched 100-pass comparison. Raw FIDs are not
+compared across the 2,000- and 10,000-image cohorts.
+
+\input{figures/followup-tables.tex}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{followup-dpmpp}
+\caption{December main comparison, 10,000 images per method. Dashed lines mark
+half the reference latency and 1.10 times its FID. DPM++ denotes the declared
+JiT-path adaptation, including its endpoint fallbacks and different end-region ODE.}
+\label{fig:dec-dpmpp}
+\end{figure}
+
+\subsection{December schedule study: H2 completed}
+Table~\ref{tab:dec-schedule} reports all ten conditions at 5,000 images each.
+Uniform AB2h-24 scores 9.529910542. Anchored uniform scores 9.636329639,
+a 0.106419097 increase, within the operational 0.2 margin. Powers
+0.5, 0.75, 1.5 and 2 score 15.162608337, 10.977630499, 10.457481734 and
+10.844764116, respectively: every powered AB2h grid is worse than uniform by
+more than 0.2 (Fig.~\ref{fig:dec-schedules}). None meets the predeclared schedule-help rule.
+H2 is complete and unsupported for these tested grids and settings.
+
+Uniform AB2, uniform AB2h and anchored uniform AB2h meet the observed combined
+speed/quality target; none of the powered variants does. The narrower
+contrasts, specified before schedule FIDs, also show higher FID for each
+powered AB2h grid versus anchored uniform. Uniform AB2h has 0.160735564 lower
+FID than AB2-25 at fixed cost, but changes both start-up and interval count.
+No causal start-up explanation or new finalist follows from this single cohort.
+Actual guidance-off counts range from 2 to 10 of 25 among candidates and are
+reported beside FID. An anchor does not equalize those allocations.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{followup-schedules}
+\caption{December AB2h schedule contrasts at fixed 50-pass cost. Positive values
+mean worse FID than uniform AB2h-24. Improvement must exceed 0.2 in the
+opposite direction. All four powered, anchored grids miss that criterion.}
+\label{fig:dec-schedules}
+\end{figure}
+
 \section{Discussion}
 
 \subsection{H1: reusing the velocity pays off}
@@ -476,74 +589,80 @@ all methods converge to the reference. The pilot's paired agreement tells the sa
 far less noise, because it compares images from identical noise rather than two finite
 samples of a distribution.
 
-\subsection{H2: the tested schedules were confounded}
-The schedule result is negative, but closer analysis shows that neither nonuniform grid was a
-clean test of step placement alone.
+\subsection{H2: completed with no support for the tested grids}
+The earlier negative schedule screen motivated the December follow-up: its
+square-root grid gave AB2 a large Euler first step, while powers changed the
+allocation around the guidance switch. Heun start-up, a boundary anchor and
+milder powers address these concerns more directly. They do not make every
+comparison a pure one-variable ablation: AB2-25 versus AB2h-24 changes
+interval count at fixed cost, and anchored powered AB2 versus unanchored
+uniform changes two grid properties.
 
-\emph{Start-up step.} AB2 starts with an Euler step of size $h_0 = t_1$. On the $p=0.5$ grid
-with 25 steps, $h_0 = 0.2$, five times the uniform step. Because the local error of this one
-step is $O(h_0^2) = O(1/N)$, AB2 becomes first order on this grid. On a smooth test problem,
-doubling $N$ reduces the AB2 error by a factor of only 1.85 to 1.98 on the $p=0.5$ grid,
-against close to 4 on uniform and $p=2$ grids.
+The measured follow-up is still negative under its predeclared rule. This
+supports an empirical statement about the tested grids, not a theorem that
+uniform spacing is optimal. The smooth analytic ODE test illustrates grid
+and start-up effects only on its selected field. It neither proves an order
+limit for every second-order solver nor explains pretrained-image FID causally.
 
-\emph{Guidance interval.} Guidance is active only for $t>0.1$. On the $p=0.5$ grid the first
-step jumps from $t=0$ to $t=0.2$ using the unguided velocity at $t=0$, so the stretch from 0.1
-to 0.2 is never guided. On the $p=2$ grid, 8 of the 25 evaluations fall at $t\le0.1$, where
-guidance is off, against 3 of 25 on the uniform grid. The schedules therefore also change
-how much of the budget is spent with guidance on.
+\subsection{Sample count and cohort limit quality claims}
+The earlier cohorts show a larger AB2 ratio at 10,000 images than at 2,000
+or 5,000 (Fig.~\ref{fig:ratios}). Both count and noise cohort differ, so this
+is not an isolated sample-count experiment. Finite-sample FID bias depends
+on the model~\cite{chong2020fid}; equal counts are necessary controls here
+but do not remove bias or guarantee that ratios shrink toward one.
+The 2,000-image screen alone cannot establish the quality target.
 
-H2 is thus unanswered rather than rejected. A fair test would keep a grid point at $t=0.1$,
-use a smaller or second-order start-up step, and try milder powers.
-
-\subsection{The target depends on the number of images}
-Fig.~\ref{fig:ratios} shows the most important caveat of the study. The same two samplers,
-compared with the same reference, look better and better as fewer images are used: AB2's
-ratio rises from 1.017 at 2,000 images to 1.052 at 5,000 and 1.098 at 10,000, and Euler's from
-1.061 to 1.16 and 1.27. Small-sample FID is biased upward~\cite{chong2020fid}, and the bias is
-shared by all samplers, so it shrinks every ratio towards one. The absolute gaps grow too:
-AB2 trails the reference by 0.33 FID points at 2,000 images, 0.48 at 5,000 and 0.59 at
-10,000. A 2,000-image screen was therefore far too lenient to decide the 10\% target on its
-own, which is why the target is reported only from the held-out repeats.
-
-The trend also means that the 10,000-image result is not the last word. The official JiT
-evaluation uses 50,000 images~\cite{li2026jit}, where the ratio may rise further; this was not
-tested. At the measured speeds one such run of the three finalists would take about 5.7 GPU
-hours. What is robust across all counts is the ordering: AB2 beats Euler at equal cost in
-every repeat, by about one FID point on the held-out sets.
+The December 10,000-image main cohort again places AB2 near the limit
+(1.094568), while its separate 2,000-image budget cohort gives 1.017051.
+These remain separate outcomes, without cross-count pooling or an updated
+repeat SD. A 50,000-image evaluation remains unperformed, and extrapolating
+these ratios to that count would be unsupported.
 
 \subsection{Limitations}
-The held-out repeats use at most 10,000 images, not the official 50,000, and three repeats
-give only a descriptive spread, not a confidence interval. The screen and schedule
-validation used one seed set each, so screening differences below about 0.2 FID should not be
-trusted. The guidance checks have one repeat each. The study covers one checkpoint and one
-batch size, and uses FID and IS only. Times are amortized batch-4 costs on one consumer GPU.
-AB2 is the plain velocity-space method, not DPM-Solver++(2M) in its exponential-integrator
-form, which may perform differently.
+The largest per-method set contains 10,000 images, below the official
+50,000-image evaluation. The original three-repeat extension provides only
+a descriptive spread. Each December stage has one repeat, with operational
+0.1/0.2 margins rather than estimated confidence bounds. A within-margin
+label does not establish equivalence. Follow-up screens select no new finalist.
+
+The study covers one checkpoint, batch size and consumer GPU. Timing excludes
+metrics and I/O; it does not measure end-to-end application latency. The
+DPM++ result concerns the documented data-prediction adaptation, whose exact
+$1-t$ update differs from the official clamped ODE near the endpoint. The
+gap cannot establish a general solver-family ranking or identify its cause.
+Anchor placement does not equalize guidance allocation, and fixed-cost
+start-up comparisons also change interval count.
 
 \section{Conclusion}
-For a pretrained JiT-B/16, the cheapest useful speedup is a change of solver, not of
-schedule. Replacing the 50-step Heun reference with 25 steps of variable-step
-Adams--Bashforth cuts measured sampler time by a factor of about 3.95. In held-out
-evaluation its FID is about 5\% above the reference at 5,000 images and within about 10\% at
-10,000, meeting the predeclared limit in four of five repeats, and it beats equal-cost Euler
-in every repeat and at every guidance scale tested. The 2$\times$ speed target is met
-comfortably; the 10\% quality target is met only at the margin, and the ratio grows with the
-number of images. The two fixed schedules tested did not help, but they were confounded by
-AB2's start-up step and by the guidance interval, so the schedule question remains open.
-Natural next steps are a 50,000-image evaluation of the finalists, a schedule ablation that
-keeps a grid point at the guidance boundary, and a comparison with DPM-Solver++(2M).
+On the tested pretrained JiT-B/16, AB2-25 gives about fourfold sampler
+acceleration and lower FID than equal-cost Euler across the measured cohorts.
+The original held-out target passes in four of five repeats, with one narrow
+10,000-image miss. The separate December main comparison also meets the
+observed target for AB2, but the specified DPM++ adaptation does not beat it.
+The completed anchored/Heun-start schedule study gives no support for H2
+under its predeclared 0.2 FID rule: all four powered AB2h grids are worse
+than uniform by more than that margin. These negative results close the
+planned follow-up without changing finalists or tuning on outcomes.
+Remaining research could use a predeclared held-out repeat or a 50,000-image
+evaluation; neither is needed to classify this protocol as complete.
 
+\balance
 \section*{Reproducibility}
-{\sloppy
+{\raggedright
 The code, configurations, run manifests, timing repetitions, paired seeds and labels, and FID
 reports are archived in the project repository under \path{docs/experiment-artifacts/}.
-The script \path{docs/paper/make_figures.py} regenerates all three figures from those files.\par}
+The scripts \path{docs/paper/make_figures.py} and
+\path{docs/paper/make_followup_figures.py} regenerate the original figures and
+the new verified figures/tables. The latter checks all 99 payload hashes in
+\path{followup-20261220-complete} before reading all 22 configuration/cohort rows.
+The complete archive preserves per-stage source identity, metric provenance and
+clean worker/health receipts.\par}
 
 \begin{thebibliography}{99}
 
 \bibitem{li2026jit}
-T.~Li and K.~He, ``Back to basics: Let denoising generative models denoise,'' in
-\emph{Proc. CVPR}, 2026, arXiv:2511.13720.
+T.~Li and K.~He, ``Back to basics: Let denoising generative models denoise,''
+arXiv:2511.13720, 2025, revised 2026.
 
 \bibitem{ho2020ddpm}
 J.~Ho, A.~Jain, and P.~Abbeel, ``Denoising diffusion probabilistic models,'' in
