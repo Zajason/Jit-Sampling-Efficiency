@@ -75,7 +75,7 @@
 \column{0.3}
 
 \block{The problem}{
-JiT (Li \& He, 2025) generates ImageNet images directly in pixels: a plain transformer
+JiT (Li \& He, 2025/2026) generates ImageNet images directly in pixels: a plain transformer
 predicts the clean image $\hat{x}$ from a noisy one. Sampling integrates an ODE from noise
 ($t=0$) to image ($t=1$):
 \[
@@ -101,8 +101,8 @@ With step $h_n=t_{n+1}-t_n$ and velocities per step in brackets:
 \end{tabular}}
 
 \vspace{4mm}
-AB2 (Adams--Bashforth, $r_n=h_n/h_{n-1}$) is second order like Heun but costs one velocity
-per step, so at a fixed budget it takes \textbf{twice as many steps}.
+AB2 reuses the previous velocity ($r_n=h_n/h_{n-1}$). On smooth fields it is second
+order with one velocity per step, allowing about twice Heun's steps at fixed cost.
 
 \vspace{6mm}
 \textbf{Hypotheses.}\enspace
@@ -114,8 +114,9 @@ per step, so at a fixed budget it takes \textbf{twice as many steps}.
 \block{Controlled protocol}{
 Official JiT-B/16, ImageNet $256^2$, guidance 3.0 on $t\in(0.1,1)$, bf16, batch 4, one
 RTX 5080, no training. Euler and Heun call the official step code (bit-exact parity tests).
-Passes counted on the network; GPU-synchronised sampler time. Same noise and labels for every
-sampler, balanced classes, disjoint seeds per stage, official FID evaluator.
+Passes counted on the network; sampler timing excludes saving and metrics. Paired
+noise/labels, balanced classes and new stage seeds; official FID evaluator.
+86 tests include pretrained GPU checks.
 
 \vspace{4mm}
 {\renewcommand{\arraystretch}{1.25}
@@ -123,17 +124,18 @@ sampler, balanced classes, disjoint seeds per stage, official FID evaluator.
 \toprule
 Stage & What & Images/config \\
 \midrule
-Screen & 16 configs, 10--100 passes & 2,000 \\
-Schedules & AB2-25, $p\in\{\tfrac12,1,2\}$ & 2,000 \\
+Screen/grids & 16 solvers + grid checks & 2,000 \\
 Held-out & frozen finalists, 2 repeats & 5,000 \\
-Extension & same finalists, 3 repeats & 10,000 \\
-Guidance & CFG 1 and 5, paired & 2,000 \\
+Extension & 3 repeats + CFG 1/5 checks & 10k/2k \\
+December main & finalists + DPM++-25 & 10,000 \\
+December budgets & 8 AB2/DPM++ settings & 2,000 \\
+December H2 & 10 fixed grid settings & 5,000 \\
 \bottomrule
 \end{tabular}}
 
 \vspace{4mm}
-Finalists \textbf{Heun-50, Euler-25, AB2-25} were frozen before any held-out image;
-\textbf{172,384} images in total.
+Finalists \textbf{Heun-50, Euler-25, AB2-25} stay frozen. December adds
+\textbf{106,000} audited outputs, for \textbf{278,384} in total.
 }
 
 
@@ -151,7 +153,7 @@ AB2 \hl{19.56}, Euler 20.40, Heun 21.88; reference 19.22. At 10 passes: AB2 30.5
 Heun 41.1. Heun spends half its budget on corrections and falls behind at low budgets.
 }
 
-\block{Held-out evaluation}{
+\block{November held-out evaluation}{
 \begin{center}
 \begin{minipage}[c]{0.52\linewidth}
 {\renewcommand{\arraystretch}{1.3}
@@ -186,7 +188,7 @@ $1.098\pm0.006$; R1 misses narrowly at 1.103. Euler misses the limit in all five
 
 \block{References}{
 {\small
-[1] T.~Li, K.~He, ``Back to basics: Let denoising generative models denoise,'' CVPR 2026.\par
+[1] T.~Li, K.~He, ``Back to basics: Let denoising generative models denoise,'' arXiv:2511.13720, 2025/2026.\par
 [2] C.~Lu \emph{et al.}, ``DPM-Solver++,'' arXiv:2211.01095.\par
 [3] A.~Sabour \emph{et al.}, ``Align Your Steps,'' ICML 2024.\par
 [4] M.~J.~Chong, D.~Forsyth, ``Effectively unbiased FID,'' CVPR 2020.\par\vspace{3mm}
@@ -196,47 +198,74 @@ Code and audited results: \texttt{github.com/Zajason/Jit-Sampling-Efficiency}}
 %% ================================================================ column 3
 \column{0.33}
 
-\block{Same noise, different samplers}{
-\begin{center}
-\includegraphics[width=\linewidth]{samples}
-\end{center}
-\vspace{2mm}
-At about 20 passes Euler and Heun lose detail and contrast; AB2 keeps more structure.
-}
+\block{December: DPM++ does not beat AB2}{
+10,000 balanced images per method, same noise/labels and fixed CFG 3.
+Heun-50 costs 198 passes, each candidate 50.
 
-\block{Other guidance scales}{
-{\renewcommand{\arraystretch}{1.3}
-\begin{tabular}{@{}l r r r@{}}
+\vspace{4mm}
+{\renewcommand{\arraystretch}{1.35}\setlength{\tabcolsep}{12pt}
+\begin{tabular}{@{}lrrrr@{}}
 \toprule
-Ratio to Heun-50 & CFG 1 & CFG 3$^\ast$ & CFG 5 \\
+Method & FID & Ratio & Speedup & Target \\
 \midrule
-Euler-25 & 1.132 & 1.266 & 1.077 \\
-AB2-25 & \textbf{1.072} & \textbf{1.098} & \textbf{1.035} \\
+Heun-50 & 6.067 & 1.0000 & $1\times$ & ref. \\
+Euler-25 & 7.705 & 1.2699 & $3.966\times$ & no \\
+AB2-25 & \textbf{6.641} & \textbf{1.0946} & $4.005\times$ & yes \\
+DPM++-25 & 8.589 & 1.4157 & $3.883\times$ & no \\
 \bottomrule
 \end{tabular}}
 
 \vspace{4mm}
-CFG 1 and 5: one paired 2,000-image check each. $^\ast$Mean of the three 10,000-image repeats. The solver ordering never flips.
+DPM++ FID is \hl{1.948 higher} than AB2, missing the predeclared win rule
+(more than 0.1 lower). This JiT-path adaptation uses exact $1-t$ in its update,
+while the official velocity clamps at 0.05: different end-region ODEs.
+
+\vspace{3mm}
+Separate 2,000-image screen: AB2 has lower FID at matched 10/20/50 passes.
+DPM++-50 reaches ratio 1.07784 but only $1.97885\times$ speedup, below $2\times$.
 }
 
-\block{Why the schedules failed (H2 open)}{
-AB2 on $t=u^{2}$: 20.65, on $t=u^{0.5}$: 28.93, uniform: 19.44. Neither was a clean test:
-\begin{itemize}
-\item $p=\tfrac12$: the Euler start-up step is $0.2$ long, making AB2 \textbf{first order},
-and it skips guidance on $0.1$--$0.2$.
-\item $p=2$: 8 of 25 evaluations fall before guidance starts (uniform: 3).
-\end{itemize}
+\block{H2 complete: no tested grid helps}{
+5,000 images per condition, ten configurations, fixed in advance.
+AB2h uses a Heun first step: 24 intervals, 25 velocities, 50 passes.
+Anchored grids place a node at $t=0.1$.
+
+\vspace{4mm}
+{\renewcommand{\arraystretch}{1.3}\setlength{\tabcolsep}{12pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+AB2h grid & FID & $\Delta$ vs uniform & Off/25 \\
+\midrule
+Uniform & \textbf{9.530} & 0 & 4 \\
+Uniform, anchor & 9.636 & $+0.106$ & 4 \\
+$p=0.5$, anchor & 15.163 & $+5.633$ & 3 \\
+$p=0.75$, anchor & 10.978 & $+1.448$ & 3 \\
+$p=1.5$, anchor & 10.457 & $+0.928$ & 7 \\
+$p=2$, anchor & 10.845 & $+1.315$ & 10 \\
+\bottomrule
+\end{tabular}}
+
+\vspace{4mm}
+Help requires \textbf{more than 0.2 lower FID} than uniform AB2h.
+All four powered grids are worse by more than 0.2. H2 is \hl{unsupported for
+these tested settings}. Anchor-only difference is within the operational margin.
+
+\vspace{3mm}
+Off counts are evaluations with guidance off at $t\leq0.1$. Anchoring does not
+equalize this allocation. At fixed cost AB2 versus AB2h also changes interval
+count, so the comparison does not isolate a start-up effect.
 }
 
-\block{Takeaways}{
+\block{What the evidence supports}{
 \begin{itemize}
-\item \textbf{Change the solver, not the schedule:} AB2-25 is $\approx\!4\times$ faster and
-always beats equal-cost Euler.
-\item \textbf{The 10\% target is met only at the margin;} the FID ratio grows with the
-number of images (1.02, 1.05, 1.10 at 2k, 5k, 10k).
-\item \textbf{Next:} 50,000-image FID, a grid point at $t=0.1$, DPM-Solver++(2M).
+\item AB2 gives about $4\times$ sampler acceleration. The quality target remains
+near its limit in the 10,000-image cohorts.
+\item DPM++ and the anchored/Heun-start H2 study are \textbf{completed negative
+results}, with no retuning or new finalist selection.
+\item December stages have \textbf{one repeat each}: no repeat SD or confidence
+interval. Raw FIDs across unequal image counts are not pooled. A 50,000-image
+per-method evaluation remains future work.
 \end{itemize}
-
 }
 
 \end{columns}
