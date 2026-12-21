@@ -166,5 +166,7 @@ Full raw PNGs stay on the research disk; GitHub contains measured tables,
 all timing repetitions, selected paired grids, manifests and worker/health
 receipts. Cumulative snapshots are not additional independent repeats.
 
-The original protocol/configs and the pulled paper, poster and presentation
-files remain unchanged. This report and its archives contain the new results.
+The original protocol/configs and experiment archives remain unchanged. On
+21 December 2026, the paper, poster and both current presentation decks were
+updated from this evidence. [Current deliverables and build notes](deliverables-build.md)
+identify the outputs and their validation scope.

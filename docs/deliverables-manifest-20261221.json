@@ -1,0 +1,125 @@
+{
+  "updated": "2026-12-21",
+  "baseline_commit": "a614474569a55f968e9285598c961cb0c8f83d5d",
+  "experiment_source": "966ced75e3812456bd5cf45b7f765c50e97ae2a8",
+  "measured_archive": "docs/experiment-artifacts/followup-20261220-complete",
+  "measured_archive_receipt_sha256": "181488a70d22e0401519588da626b954a61c50f1b2f9116d3c394e09d53d8267",
+  "followup_outputs": 106000,
+  "configuration_cohort_rows": 22,
+  "project_benchmark_outputs": 278384,
+  "original_decks": {
+    "full_sha256": "32fee3783a847f24541c534b7a18df0bbe9047cd0d8f258720d406a0156aa8ad",
+    "short_sha256": "04c9edb6766be8047d11bdbcb95f186a1a7ec69e3ffc1cf92c76ad2ef584e110"
+  },
+  "validation": {
+    "paper_pages": 8,
+    "poster_pages": 1,
+    "full_deck_slides": 20,
+    "short_deck_slides": 7,
+    "new_native_result_tables_checked": 4,
+    "native_tables_disposable_edit_reopen_checked": 12,
+    "retained_lpips_chart_cell_values_formulas": "unchanged",
+    "paper_new_numeric_rows_checked": 22,
+    "existing_archive_payloads_verified": 796,
+    "official_file_hashes_verified": 8,
+    "tests": {
+      "total": 86,
+      "elapsed_seconds": 9.709,
+      "result": "OK",
+      "skipped": 1,
+      "skip_reason": "opt-in pretrained GPU check; documentation update only"
+    },
+    "renderers": [
+      "Tectonic 0.17.0 + Poppler",
+      "Artifact Tool fresh final-file import/render",
+      "Headless LibreOffice PDF export + Poppler"
+    ],
+    "desktop_microsoft_powerpoint_verified": false
+  },
+  "files": {
+    "docs/paper/jit-sampling-efficiency-paper.tex": {
+      "sha256": "cdc6910a81cab893bb8b1b291acefc7d8e720490ea3040933960432f1c14d03b",
+      "bytes": 38849
+    },
+    "docs/paper/jit-sampling-efficiency-paper.pdf": {
+      "sha256": "9cfb75455dd18b9e8fc27426c230e03b5a296f4c64f3db32587cb93cd38f4e7e",
+      "bytes": 2381216
+    },
+    "docs/paper/make_followup_figures.py": {
+      "sha256": "7a3687880850742759dfd9d14a0dfa4cec55dfb842b9dced87886d39ca7951b8",
+      "bytes": 7033
+    },
+    "docs/paper/figures/followup-tables.tex": {
+      "sha256": "1e5544d2e5aa185a968e746f7576e1bc23dc69e08f6910f2fb16d72934e1f02e",
+      "bytes": 3241
+    },
+    "docs/paper/figures/followup-dpmpp.pdf": {
+      "sha256": "b5960b822d4f1a11ea8911dc9db73d3461b12eb51f84ba2fd65ad21d4da14d50",
+      "bytes": 13528
+    },
+    "docs/paper/figures/followup-dpmpp.png": {
+      "sha256": "a6cdda5534c0c9ce0abab3f76775ac960e08d50b461382b59b552d26d043b2c5",
+      "bytes": 40013
+    },
+    "docs/paper/figures/followup-schedules.pdf": {
+      "sha256": "33e0f2f5f0e4391ba83e41e1442d9ac961b9c782d0512adbdbcdf99ef3d8cf70",
+      "bytes": 13396
+    },
+    "docs/paper/figures/followup-schedules.png": {
+      "sha256": "84ebdfd4619a9d0b7dc5bcff1234cb151163ed4f77a75176e0b13be78b1184ff",
+      "bytes": 43093
+    },
+    "docs/poster/jit-sampling-efficiency-poster.tex": {
+      "sha256": "3da2848da85f1fc6aed507777c61dcdbdf00f578fbfaa4e1ef50977cbcd382d1",
+      "bytes": 10143
+    },
+    "docs/poster/jit-sampling-efficiency-poster.pdf": {
+      "sha256": "623067135cd44f4226864e387b9142b1f0c2c54ceb1f7cf61144ecf28fcaf446",
+      "bytes": 97264
+    },
+    "docs/poster/preview-20261221.png": {
+      "sha256": "767a4061280d049958412057bcb24c67eb5e7a75c509d094f37b34b0b0206a58",
+      "bytes": 607086
+    },
+    "docs/presentation/jit-sampling-efficiency-presentation.pptx": {
+      "sha256": "bbac6e2616fecba5f59b1cc1913e0427eaf42bbeab6b344d809b4dee015304d6",
+      "bytes": 795516
+    },
+    "docs/presentation/jit-sampling-efficiency-presentation.pdf": {
+      "sha256": "d5d879f7aafe4f5cee59130c7d017ad7c7a7e08ee0a122e4c7a147672d8f2dad",
+      "bytes": 1002646
+    },
+    "docs/Accelerating JiT Sampling.pptx": {
+      "sha256": "4aa205f20975566e6a9596524c90abe91bed02b90922f050e8e78d9b785fc104",
+      "bytes": 68829
+    },
+    "docs/Accelerating JiT Sampling.pdf": {
+      "sha256": "5dbaaaba1c60dc51500e98fc50890e6f6422ad67827c7a3f0b204617adf9f554",
+      "bytes": 204261
+    },
+    "docs/presentation/update_followup_presentations.mjs": {
+      "sha256": "bfa80a512d14bafeb176f666c654636fa26ae714cc2cea5f3b92f91a235fe323",
+      "bytes": 20716
+    },
+    "docs/presentation/normalize_chart_workbook_fonts.py": {
+      "sha256": "5554dd6b68ae46098478ba9c8569ced976362bb0652d81e175bd1c23d4ce90f5",
+      "bytes": 2258
+    },
+    "docs/presentation/previews/full-deck-20261221.png": {
+      "sha256": "8e250ba185cd84a01f7b6484500b1fefe027c63c3bd3326ee2ffa6868e797a8b",
+      "bytes": 930706
+    },
+    "docs/presentation/previews/short-deck-20261221.png": {
+      "sha256": "b4bdff88970aea66d30d23de64de513d4fc6ef9e17a4b8066fb32d1b1b8ed6cf",
+      "bytes": 380123
+    },
+    "docs/deliverables-build.md": {
+      "sha256": "14ffc11b932797e410da3270526a4dfbc6e752293c7cdcb3a503bff31b354b7b",
+      "bytes": 5484
+    },
+    "docs/test-results-deliverables-20261221.txt": {
+      "sha256": "b70a5f2d66f55ccce9862317898eec85a549ab96c780121002a7e3f1f814a033",
+      "bytes": 13526
+    }
+  }
+}
