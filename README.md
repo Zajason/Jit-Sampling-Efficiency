@@ -6,6 +6,22 @@ Iason-Daniil Zakynthinos.
 
 This project tests whether existing numerical sampling methods can generate JiT images faster without retraining. The initial target is 2× lower sampling latency with FID within 10% of the reference. Preliminary held-out evidence supports further study; it does not establish a population-level quality guarantee.
 
+## Current research deliverables
+
+Updated 21 December 2026 with the completed DPM++ and H2 studies:
+
+- [Paper (PDF)](docs/paper/jit-sampling-efficiency-paper.pdf) and [editable TeX](docs/paper/jit-sampling-efficiency-paper.tex)
+- [Full project PowerPoint](docs/presentation/jit-sampling-efficiency-presentation.pptx) and [PDF](docs/presentation/jit-sampling-efficiency-presentation.pdf)
+- [Short PowerPoint](<docs/Accelerating JiT Sampling.pptx>) and [PDF](<docs/Accelerating JiT Sampling.pdf>)
+- [A0 landscape poster (PDF)](docs/poster/jit-sampling-efficiency-poster.pdf) and [editable TeX](docs/poster/jit-sampling-efficiency-poster.tex)
+- [Build instructions and validation scope](docs/deliverables-build.md)
+- [Full December results and audited evidence](docs/followup-results.md)
+
+The project now contains 278,384 benchmark outputs across its historical and
+December studies. DPM++ does not beat AB2 in the new main comparison. H2 is
+complete and unsupported for the tested powered AB2h grids. The original
+five-repeat evidence and the new single-repeat cohorts remain separate.
+
 ## Proposal
 
 - [Current two-page proposal](docs/jit-sampling-efficiency/proposal.pdf)
@@ -31,7 +47,7 @@ ratios 1.0527/1.0523 versus Heun-50. Euler-25 missed the observed 10% FID limit
 in both repeats. There are 70,384 saved benchmark images across all phases;
 30,000 are from the new held-out runs. Read the linked evidence and limitations
 before interpreting these finite-sample results. The original 43-test suite passed, including
-explicit pretrained GPU regression checks; the extended suite has 64 tests.
+explicit pretrained GPU regression checks; the current suite has 86 tests.
 CI runs CPU checks only.
 
 The pretrained network, guidance calculation, and Euler/Heun step functions come directly from the author-maintained [LTH14/JiT](https://github.com/LTH14/JiT) repository. A minimal upstream snapshot is pinned by commit and file hashes in `configs/upstream.json`; upstream files are never edited. This is the authors' PyTorch/GPU reimplementation; their original paper implementation used JAX/TPU.
