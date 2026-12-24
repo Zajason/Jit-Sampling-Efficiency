@@ -84,6 +84,7 @@ for(const [key,sourceFile,count,font] of [
   for(let c=0;c<4;c++){cell(t,6,c,vals[c]);t.getCell(6,c).fill='#EFE6DC';t.getCell(6,c).text.style={typeface:font,fontSize:'13pt',color:'#17324D',verticalAlignment:'middle',wrap:'word',autoFit:'none',insets:4};}
   for(let r=0;r<7;r++)t.rows[r].height=r===6?47:38;
   const total=update(6,'172,384 images in total, all on one RTX 5080.','278,384 benchmark images in total, including 106,000 new December outputs.');total.position={left:85.44,top:532,width:1109,height:60};
+  update(7,'1.34–1.40 ms per pass per image, so time tracks passes','1.29–1.46 ms per pass per image, so time tracks passes');
   update(8,'AB2 wins at every budget and in every repeat. The 10% quality target is met only at the margin.','AB2 retains its advantage in the tested comparisons. DPM++ and the powered-grid follow-ups give negative results.');
   const old=tableAt(12);cell(old,3,0,'t = u², more steps near noise');cell(old,4,0,'t = u^0.5, more steps near image');
   update(12,'H2 is not supported as tested, but the next section shows why this was not a clean test of step placement.','This early grid screen motivated a separate anchored, Heun-start follow-up. Its completed H2 result appears on slide 17.');

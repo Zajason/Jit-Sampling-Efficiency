@@ -97,3 +97,10 @@ Separate commits cover paper/verified figures, poster, PowerPoints and repositor
 index/build/provenance notes. `deliverables-manifest-20261221.json` records final
 file hashes and measured-source provenance. No sampler, protocol, configuration,
 checkpoint, official vendor file or experiment archive is modified.
+
+## Correction, 24 December 2026
+
+Slide 7 of the full deck gave 1.34–1.40 ms per pass per image, the range of the
+2,000-image screen only. It now gives 1.29–1.46, the range over all archived
+runs. The PowerPoint, PDF page 7, its preview tile and the builder changed; the
+paper and poster quote the screen range for the screen and are unchanged.

@@ -82,12 +82,12 @@
       "bytes": 607086
     },
     "docs/presentation/jit-sampling-efficiency-presentation.pptx": {
-      "sha256": "bbac6e2616fecba5f59b1cc1913e0427eaf42bbeab6b344d809b4dee015304d6",
+      "sha256": "b133f28fd0b81aa02333f0bba952433524ea87fb9779a67ef515af64a90091ff",
       "bytes": 795516
     },
     "docs/presentation/jit-sampling-efficiency-presentation.pdf": {
-      "sha256": "d5d879f7aafe4f5cee59130c7d017ad7c7a7e08ee0a122e4c7a147672d8f2dad",
-      "bytes": 1002646
+      "sha256": "4d07ea3cdc095496015809fff309fd5fd7f53955c1422a44beddee3455a12b9f",
+      "bytes": 1064067
     },
     "docs/Accelerating JiT Sampling.pptx": {
       "sha256": "4aa205f20975566e6a9596524c90abe91bed02b90922f050e8e78d9b785fc104",
@@ -98,16 +98,16 @@
       "bytes": 204261
     },
     "docs/presentation/update_followup_presentations.mjs": {
-      "sha256": "bfa80a512d14bafeb176f666c654636fa26ae714cc2cea5f3b92f91a235fe323",
-      "bytes": 20716
+      "sha256": "89de54af71cf2736c5e9b0225af0fbb609f94a6350e3f05e3ca08a77b949ae54",
+      "bytes": 20847
     },
     "docs/presentation/normalize_chart_workbook_fonts.py": {
       "sha256": "5554dd6b68ae46098478ba9c8569ced976362bb0652d81e175bd1c23d4ce90f5",
       "bytes": 2258
     },
     "docs/presentation/previews/full-deck-20261221.png": {
-      "sha256": "8e250ba185cd84a01f7b6484500b1fefe027c63c3bd3326ee2ffa6868e797a8b",
-      "bytes": 930706
+      "sha256": "13eb8f5f81b4219233130d6095da8703a0f0e245ee675ecc8a12d04e4efc77c6",
+      "bytes": 922416
     },
     "docs/presentation/previews/short-deck-20261221.png": {
       "sha256": "b4bdff88970aea66d30d23de64de513d4fc6ef9e17a4b8066fb32d1b1b8ed6cf",
